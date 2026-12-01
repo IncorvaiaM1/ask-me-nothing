@@ -1,0 +1,153 @@
+(APIServer pid=2705949) INFO 12-01 03:10:31 [utils.py:299] 
+(APIServer pid=2705949) INFO 12-01 03:10:31 [utils.py:299]        █     █     █▄   ▄█
+(APIServer pid=2705949) INFO 12-01 03:10:31 [utils.py:299]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.19.1
+(APIServer pid=2705949) INFO 12-01 03:10:31 [utils.py:299]   █▄█▀ █     █     █     █  model   Qwen/Qwen3-8B
+(APIServer pid=2705949) INFO 12-01 03:10:31 [utils.py:299]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=2705949) INFO 12-01 03:10:31 [utils.py:299] 
+(APIServer pid=2705949) INFO 12-01 03:10:31 [utils.py:233] non-default args: {'model_tag': 'Qwen/Qwen3-8B', 'port': 8001, 'model': 'Qwen/Qwen3-8B', 'max_model_len': 32768, 'gpu_memory_utilization': 0.45}
+(APIServer pid=2705949) INFO 12-01 03:10:32 [model.py:549] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=2705949) INFO 12-01 03:10:32 [model.py:1678] Using max model len 32768
+(APIServer pid=2705949) INFO 12-01 03:10:32 [scheduler.py:238] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(APIServer pid=2705949) INFO 12-01 03:10:32 [vllm.py:790] Asynchronous scheduling is enabled.
+(EngineCore pid=2707630) INFO 12-01 03:10:43 [core.py:105] Initializing a V1 LLM engine (v0.19.1) with config: model='Qwen/Qwen3-8B', speculative_config=None, tokenizer='Qwen/Qwen3-8B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=Qwen/Qwen3-8B, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'splitting_ops': ['vllm::unified_attention', 'vllm::unified_attention_with_output', 'vllm::unified_mla_attention', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::gdn_attention_core', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_images_per_batch': 0, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}
+(EngineCore pid=2707630) INFO 12-01 03:10:49 [parallel_state.py:1400] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://172.27.150.77:53025 backend=nccl
+(EngineCore pid=2707630) INFO 12-01 03:10:50 [parallel_state.py:1716] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=2707630) INFO 12-01 03:10:55 [gpu_model_runner.py:4735] Starting to load model Qwen/Qwen3-8B...
+(EngineCore pid=2707630) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2059: DSLDeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+(EngineCore pid=2707630)   a_major_mode: tcgen05.OperandMajorMode,
+(EngineCore pid=2707630) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2061: DSLDeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+(EngineCore pid=2707630)   b_major_mode: tcgen05.OperandMajorMode,
+(EngineCore pid=2707630) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2064: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+(EngineCore pid=2707630)   c_layout: utils.LayoutEnum,
+(EngineCore pid=2707630) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_grouped_gemm.py:1920: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+(EngineCore pid=2707630)   c_layout: utils.LayoutEnum,
+(EngineCore pid=2707630) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_grouped_gemm_swiglu_fusion.py:2269: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+(EngineCore pid=2707630)   c_layout: utils.LayoutEnum,
+(EngineCore pid=2707630) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_gather_grouped_gemm_swiglu_fusion.py:3028: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+(EngineCore pid=2707630)   c_layout: utils.LayoutEnum,
+(EngineCore pid=2707630) INFO 12-01 03:11:17 [cuda.py:334] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=2707630) INFO 12-01 03:11:17 [flash_attn.py:596] Using FlashAttention version 3
+(EngineCore pid=2707630) <frozen importlib._bootstrap_external>:1241: FutureWarning: The cuda.cudart module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.runtime module instead.
+(EngineCore pid=2707630) <frozen importlib._bootstrap_external>:1241: FutureWarning: The cuda.nvrtc module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.nvrtc module instead.
+(EngineCore pid=2707630) Loading safetensors checkpoint shards:   0% Completed | 0/5 [00:00<?, ?it/s]
+(EngineCore pid=2707630) Loading safetensors checkpoint shards:  20% Completed | 1/5 [00:02<00:11,  2.89s/it]
+(EngineCore pid=2707630) Loading safetensors checkpoint shards:  40% Completed | 2/5 [00:06<00:09,  3.05s/it]
+(EngineCore pid=2707630) Loading safetensors checkpoint shards:  60% Completed | 3/5 [00:08<00:05,  2.89s/it]
+(EngineCore pid=2707630) Loading safetensors checkpoint shards:  80% Completed | 4/5 [00:11<00:02,  2.73s/it]
+(EngineCore pid=2707630) Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:12<00:00,  2.04s/it]
+(EngineCore pid=2707630) Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:12<00:00,  2.41s/it]
+(EngineCore pid=2707630) 
+(EngineCore pid=2707630) INFO 12-01 03:11:31 [default_loader.py:384] Loading weights took 12.07 seconds
+(EngineCore pid=2707630) INFO 12-01 03:11:32 [gpu_model_runner.py:4820] Model loading took 15.27 GiB memory and 35.867997 seconds
+(EngineCore pid=2707630) INFO 12-01 03:11:51 [backends.py:1051] Using cache directory: /home/hice1/mincorvaia3/.cache/vllm/torch_compile_cache/82ce976c03/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=2707630) INFO 12-01 03:11:51 [backends.py:1111] Dynamo bytecode transform time: 18.78 s
+(EngineCore pid=2707630) INFO 12-01 03:11:53 [backends.py:285] Directly load the compiled graph(s) for compile range (1, 8192) from the cache, took 1.865 s
+(EngineCore pid=2707630) INFO 12-01 03:11:53 [decorators.py:305] Directly load AOT compilation from path /home/hice1/mincorvaia3/.cache/vllm/torch_compile_cache/torch_aot_compile/2eadc5c060f93d5fa98eaec3c3051431811685cbea189a6829e1d61f9a36a1c3/rank_0_0/model
+(EngineCore pid=2707630) INFO 12-01 03:11:53 [monitor.py:48] torch.compile took 20.97 s in total
+(EngineCore pid=2707630) INFO 12-01 03:11:56 [monitor.py:76] Initial profiling/warmup run took 2.98 s
+(EngineCore pid=2707630) INFO 12-01 03:11:59 [kv_cache_utils.py:829] Overriding num_gpu_blocks=0 with num_gpu_blocks_override=512
+(EngineCore pid=2707630) INFO 12-01 03:11:59 [gpu_model_runner.py:5876] Profiling CUDA graph memory: PIECEWISE=51 (largest=512), FULL=51 (largest=512)
+(EngineCore pid=2707630) INFO 12-01 03:12:01 [gpu_model_runner.py:5955] Estimated CUDA graph memory: 0.59 GiB total
+(EngineCore pid=2707630) INFO 12-01 03:12:02 [gpu_worker.py:436] Available KV cache memory: 13.44 GiB
+(EngineCore pid=2707630) INFO 12-01 03:12:02 [gpu_worker.py:470] In v0.19, CUDA graph memory profiling will be enabled by default (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=1), which more accurately accounts for CUDA graph memory during KV cache allocation. To try it now, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=1 and increase --gpu-memory-utilization from 0.4500 to 0.4575 to maintain the same effective KV cache size.
+(EngineCore pid=2707630) INFO 12-01 03:12:02 [kv_cache_utils.py:1319] GPU KV cache size: 97,872 tokens
+(EngineCore pid=2707630) INFO 12-01 03:12:02 [kv_cache_utils.py:1324] Maximum concurrency for 32,768 tokens per request: 2.99x
+(EngineCore pid=2707630) 2026-12-01 03:12:02,206 - INFO - autotuner.py:262 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=2707630) 2026-12-01 03:12:02,216 - INFO - autotuner.py:268 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=2707630) Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   8%|▊         | 4/51 [00:00<00:01, 31.25it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  16%|█▌        | 8/51 [00:00<00:01, 28.21it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  22%|██▏       | 11/51 [00:00<00:01, 28.29it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 28.08it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  33%|███▎      | 17/51 [00:00<00:01, 27.81it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  39%|███▉      | 20/51 [00:00<00:01, 28.31it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  45%|████▌     | 23/51 [00:01<00:02, 12.54it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  51%|█████     | 26/51 [00:01<00:01, 15.22it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  57%|█████▋    | 29/51 [00:01<00:01, 17.63it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  63%|██████▎   | 32/51 [00:01<00:00, 19.92it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  69%|██████▊   | 35/51 [00:01<00:00, 21.18it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  75%|███████▍  | 38/51 [00:01<00:00, 22.04it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  80%|████████  | 41/51 [00:01<00:00, 22.69it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  86%|████████▋ | 44/51 [00:02<00:00, 23.54it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  92%|█████████▏| 47/51 [00:02<00:00, 24.14it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 14.93it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 19.63it/s]
+(EngineCore pid=2707630) Capturing CUDA graphs (decode, FULL):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):   8%|▊         | 4/51 [00:00<00:01, 33.77it/s]Capturing CUDA graphs (decode, FULL):  16%|█▌        | 8/51 [00:00<00:01, 34.98it/s]Capturing CUDA graphs (decode, FULL):  24%|██▎       | 12/51 [00:00<00:01, 36.14it/s]Capturing CUDA graphs (decode, FULL):  33%|███▎      | 17/51 [00:00<00:00, 38.38it/s]Capturing CUDA graphs (decode, FULL):  43%|████▎     | 22/51 [00:00<00:00, 40.09it/s]Capturing CUDA graphs (decode, FULL):  53%|█████▎    | 27/51 [00:00<00:00, 41.18it/s]Capturing CUDA graphs (decode, FULL):  63%|██████▎   | 32/51 [00:00<00:00, 41.57it/s]Capturing CUDA graphs (decode, FULL):  73%|███████▎  | 37/51 [00:00<00:00, 41.56it/s]Capturing CUDA graphs (decode, FULL):  82%|████████▏ | 42/51 [00:01<00:00, 41.95it/s]Capturing CUDA graphs (decode, FULL):  92%|█████████▏| 47/51 [00:01<00:00, 40.90it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 51/51 [00:01<00:00, 38.31it/s]
+(EngineCore pid=2707630) INFO 12-01 03:12:06 [gpu_model_runner.py:6046] Graph capturing finished in 5 secs, took -3.78 GiB
+(EngineCore pid=2707630) INFO 12-01 03:12:06 [gpu_worker.py:597] CUDA graph pool memory: -3.78 GiB (actual), 0.59 GiB (estimated), difference: 4.37 GiB (469716172800.0%).
+(EngineCore pid=2707630) INFO 12-01 03:12:06 [core.py:283] init engine (profile, create kv cache, warmup model) took 34.88 seconds
+(EngineCore pid=2707630) INFO 12-01 03:12:08 [vllm.py:790] Asynchronous scheduling is enabled.
+(APIServer pid=2705949) INFO 12-01 03:12:08 [api_server.py:592] Supported tasks: ['generate']
+(EngineCore pid=2707630) INFO 12-01 03:12:10 [core.py:1210] Shutdown initiated (timeout=0)
+(EngineCore pid=2707630) INFO 12-01 03:12:10 [core.py:1233] Shutdown complete
+(APIServer pid=2705949) Traceback (most recent call last):
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 151, in build_async_engine_client_from_engine_args
+(APIServer pid=2705949)     yield async_llm
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 105, in build_async_engine_client
+(APIServer pid=2705949)     yield engine
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 690, in run_server_worker
+(APIServer pid=2705949)     shutdown_task = await build_and_serve(
+(APIServer pid=2705949)                     ^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 593, in build_and_serve
+(APIServer pid=2705949)     app = build_app(args, supported_tasks, model_config)
+(APIServer pid=2705949)           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 203, in build_app
+(APIServer pid=2705949)     register_generate_api_routers(app)
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/generate/api_router.py", line 38, in register_generate_api_routers
+(APIServer pid=2705949)     from vllm.entrypoints.anthropic.api_router import (
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/anthropic/api_router.py", line 18, in <module>
+(APIServer pid=2705949)     from vllm.entrypoints.anthropic.serving import AnthropicServingMessages
+(APIServer pid=2705949)   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+(APIServer pid=2705949)   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+(APIServer pid=2705949)   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+(APIServer pid=2705949)   File "<frozen importlib._bootstrap_external>", line 936, in exec_module
+(APIServer pid=2705949)   File "<frozen importlib._bootstrap_external>", line 1032, in get_code
+(APIServer pid=2705949)   File "<frozen importlib._bootstrap_external>", line 1130, in get_data
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 558, in signal_handler
+(APIServer pid=2705949)     raise KeyboardInterrupt("terminated")
+(APIServer pid=2705949) KeyboardInterrupt: terminated
+(APIServer pid=2705949) 
+(APIServer pid=2705949) During handling of the above exception, another exception occurred:
+(APIServer pid=2705949) 
+(APIServer pid=2705949) Traceback (most recent call last):
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/bin/vllm", line 6, in <module>
+(APIServer pid=2705949)     sys.exit(main())
+(APIServer pid=2705949)              ^^^^^^
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/cli/main.py", line 75, in main
+(APIServer pid=2705949)     args.dispatch_function(args)
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/cli/serve.py", line 122, in cmd
+(APIServer pid=2705949)     uvloop.run(run_server(args))
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/uvloop/__init__.py", line 92, in run
+(APIServer pid=2705949)     return runner.run(wrapper())
+(APIServer pid=2705949)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/asyncio/runners.py", line 118, in run
+(APIServer pid=2705949)     return self._loop.run_until_complete(task)
+(APIServer pid=2705949)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705949)   File "uvloop/loop.pyx", line 1509, in uvloop.loop.Loop.run_until_complete
+(APIServer pid=2705949)   File "uvloop/loop.pyx", line 1502, in uvloop.loop.Loop.run_until_complete
+(APIServer pid=2705949)   File "uvloop/loop.pyx", line 1371, in uvloop.loop.Loop.run_forever
+(APIServer pid=2705949)   File "uvloop/loop.pyx", line 551, in uvloop.loop.Loop._run
+(APIServer pid=2705949)   File "uvloop/loop.pyx", line 471, in uvloop.loop.Loop._on_idle
+(APIServer pid=2705949)   File "uvloop/cbhandles.pyx", line 86, in uvloop.loop.Handle._run
+(APIServer pid=2705949)   File "uvloop/cbhandles.pyx", line 66, in uvloop.loop.Handle._run
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/uvloop/__init__.py", line 48, in wrapper
+(APIServer pid=2705949)     return await main
+(APIServer pid=2705949)            ^^^^^^^^^^
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 672, in run_server
+(APIServer pid=2705949)     await run_server_worker(listen_address, sock, args, **uvicorn_kwargs)
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 686, in run_server_worker
+(APIServer pid=2705949)     async with build_async_engine_client(
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/contextlib.py", line 231, in __aexit__
+(APIServer pid=2705949)     await self.gen.athrow(typ, value, traceback)
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 100, in build_async_engine_client
+(APIServer pid=2705949)     async with build_async_engine_client_from_engine_args(
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/contextlib.py", line 231, in __aexit__
+(APIServer pid=2705949)     await self.gen.athrow(typ, value, traceback)
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 154, in build_async_engine_client_from_engine_args
+(APIServer pid=2705949)     async_llm.shutdown()
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/async_llm.py", line 275, in shutdown
+(APIServer pid=2705949)     engine_core.shutdown(timeout=timeout)
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 616, in shutdown
+(APIServer pid=2705949)     self.resources.engine_manager.shutdown(timeout=timeout)
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/utils.py", line 158, in shutdown
+(APIServer pid=2705949)     shutdown(self.processes, timeout=timeout)
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/utils.py", line 347, in shutdown
+(APIServer pid=2705949)     proc.join(remaining)
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/multiprocessing/process.py", line 149, in join
+(APIServer pid=2705949)     res = self._popen.wait(timeout)
+(APIServer pid=2705949)           ^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/multiprocessing/popen_fork.py", line 40, in wait
+(APIServer pid=2705949)     if not wait([self.sentinel], timeout):
+(APIServer pid=2705949)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/multiprocessing/connection.py", line 948, in wait
+(APIServer pid=2705949)     ready = selector.select(timeout)
+(APIServer pid=2705949)             ^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/selectors.py", line 415, in select
+(APIServer pid=2705949)     fd_event_list = self._selector.poll(timeout)
+(APIServer pid=2705949)                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705949)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 558, in signal_handler
+(APIServer pid=2705949)     raise KeyboardInterrupt("terminated")
+(APIServer pid=2705949) KeyboardInterrupt: terminated

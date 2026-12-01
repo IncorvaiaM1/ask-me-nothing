@@ -1,0 +1,164 @@
+(APIServer pid=2705948) INFO 12-01 03:10:31 [utils.py:299] 
+(APIServer pid=2705948) INFO 12-01 03:10:31 [utils.py:299]        █     █     █▄   ▄█
+(APIServer pid=2705948) INFO 12-01 03:10:31 [utils.py:299]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.19.1
+(APIServer pid=2705948) INFO 12-01 03:10:31 [utils.py:299]   █▄█▀ █     █     █     █  model   Qwen/Qwen3-1.7B
+(APIServer pid=2705948) INFO 12-01 03:10:31 [utils.py:299]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=2705948) INFO 12-01 03:10:31 [utils.py:299] 
+(APIServer pid=2705948) INFO 12-01 03:10:31 [utils.py:233] non-default args: {'model_tag': 'Qwen/Qwen3-1.7B', 'lora_modules': [LoRAModulePath(name='agent', path='checkpoints/sft-v1-Qwen3-1.7B', base_model_name=None)], 'enable_auto_tool_choice': True, 'tool_call_parser': 'hermes', 'model': 'Qwen/Qwen3-1.7B', 'max_model_len': 32768, 'gpu_memory_utilization': 0.35, 'enable_lora': True, 'max_lora_rank': 64}
+(APIServer pid=2705948) INFO 12-01 03:10:32 [model.py:549] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=2705948) INFO 12-01 03:10:32 [model.py:1678] Using max model len 32768
+(APIServer pid=2705948) INFO 12-01 03:10:32 [scheduler.py:238] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(APIServer pid=2705948) INFO 12-01 03:10:32 [vllm.py:790] Asynchronous scheduling is enabled.
+(EngineCore pid=2707629) INFO 12-01 03:10:43 [core.py:105] Initializing a V1 LLM engine (v0.19.1) with config: model='Qwen/Qwen3-1.7B', speculative_config=None, tokenizer='Qwen/Qwen3-1.7B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=Qwen/Qwen3-1.7B, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'splitting_ops': ['vllm::unified_attention', 'vllm::unified_attention_with_output', 'vllm::unified_mla_attention', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::gdn_attention_core', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_images_per_batch': 0, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}
+(EngineCore pid=2707629) INFO 12-01 03:10:49 [parallel_state.py:1400] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://172.27.150.77:47449 backend=nccl
+(EngineCore pid=2707629) INFO 12-01 03:10:50 [parallel_state.py:1716] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=2707629) INFO 12-01 03:10:55 [gpu_model_runner.py:4735] Starting to load model Qwen/Qwen3-1.7B...
+(EngineCore pid=2707629) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2059: DSLDeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+(EngineCore pid=2707629)   a_major_mode: tcgen05.OperandMajorMode,
+(EngineCore pid=2707629) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2061: DSLDeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+(EngineCore pid=2707629)   b_major_mode: tcgen05.OperandMajorMode,
+(EngineCore pid=2707629) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2064: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+(EngineCore pid=2707629)   c_layout: utils.LayoutEnum,
+(EngineCore pid=2707629) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_grouped_gemm.py:1920: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+(EngineCore pid=2707629)   c_layout: utils.LayoutEnum,
+(EngineCore pid=2707629) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_grouped_gemm_swiglu_fusion.py:2269: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+(EngineCore pid=2707629)   c_layout: utils.LayoutEnum,
+(EngineCore pid=2707629) /home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_gather_grouped_gemm_swiglu_fusion.py:3028: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+(EngineCore pid=2707629)   c_layout: utils.LayoutEnum,
+(EngineCore pid=2707629) INFO 12-01 03:11:17 [cuda.py:334] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=2707629) INFO 12-01 03:11:17 [flash_attn.py:596] Using FlashAttention version 3
+(EngineCore pid=2707629) <frozen importlib._bootstrap_external>:1241: FutureWarning: The cuda.cudart module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.runtime module instead.
+(EngineCore pid=2707629) <frozen importlib._bootstrap_external>:1241: FutureWarning: The cuda.nvrtc module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.nvrtc module instead.
+(EngineCore pid=2707629) Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+(EngineCore pid=2707629) Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:02<00:02,  2.56s/it]
+(EngineCore pid=2707629) Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:02<00:00,  1.29s/it]
+(EngineCore pid=2707629) 
+(EngineCore pid=2707629) INFO 12-01 03:11:21 [default_loader.py:384] Loading weights took 2.68 seconds
+(EngineCore pid=2707629) INFO 12-01 03:11:22 [punica_selector.py:20] Using PunicaWrapperGPU.
+(EngineCore pid=2707629) INFO 12-01 03:11:22 [gpu_model_runner.py:4820] Model loading took 3.4 GiB memory and 26.535024 seconds
+(EngineCore pid=2707629) INFO 12-01 03:11:51 [backends.py:1051] Using cache directory: /home/hice1/mincorvaia3/.cache/vllm/torch_compile_cache/4000c4ad6c/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=2707629) INFO 12-01 03:11:51 [backends.py:1111] Dynamo bytecode transform time: 26.56 s
+(EngineCore pid=2707629) INFO 12-01 03:11:53 [backends.py:285] Directly load the compiled graph(s) for compile range (1, 8192) from the cache, took 1.813 s
+(EngineCore pid=2707629) INFO 12-01 03:11:53 [decorators.py:305] Directly load AOT compilation from path /home/hice1/mincorvaia3/.cache/vllm/torch_compile_cache/torch_aot_compile/59b60397679e39921b590243f1518d9b72a97e6d604355ac24a5e9af8004b8f9/rank_0_0/model
+(EngineCore pid=2707629) INFO 12-01 03:11:53 [monitor.py:48] torch.compile took 28.78 s in total
+(EngineCore pid=2707629) INFO 12-01 03:11:56 [monitor.py:76] Initial profiling/warmup run took 2.94 s
+(EngineCore pid=2707629) INFO 12-01 03:11:59 [kv_cache_utils.py:829] Overriding num_gpu_blocks=0 with num_gpu_blocks_override=512
+(EngineCore pid=2707629) INFO 12-01 03:11:59 [gpu_model_runner.py:5876] Profiling CUDA graph memory: PIECEWISE=102 (largest=512), FULL=102 (largest=512)
+(EngineCore pid=2707629) WARNING 12-01 03:12:01 [utils.py:267] Using default LoRA kernel configs
+(EngineCore pid=2707629) INFO 12-01 03:12:02 [gpu_model_runner.py:5955] Estimated CUDA graph memory: 1.01 GiB total
+(EngineCore pid=2707629) INFO 12-01 03:12:02 [gpu_worker.py:436] Available KV cache memory: -8.42 GiB
+(EngineCore pid=2707629) INFO 12-01 03:12:02 [gpu_worker.py:470] In v0.19, CUDA graph memory profiling will be enabled by default (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=1), which more accurately accounts for CUDA graph memory during KV cache allocation. To try it now, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=1 and increase --gpu-memory-utilization from 0.3500 to 0.3627 to maintain the same effective KV cache size.
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108] EngineCore failed to start.
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108] Traceback (most recent call last):
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 1082, in run_engine_core
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]     return func(*args, **kwargs)
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 848, in __init__
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]     super().__init__(
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 124, in __init__
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]     return func(*args, **kwargs)
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 258, in _initialize_kv_caches
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]     kv_cache_configs = get_kv_cache_configs(
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]                        ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/core/kv_cache_utils.py", line 1579, in get_kv_cache_configs
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]     _check_enough_kv_cache_memory(
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/core/kv_cache_utils.py", line 626, in _check_enough_kv_cache_memory
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108]     raise ValueError(
+(EngineCore pid=2707629) ERROR 12-01 03:12:02 [core.py:1108] ValueError: No available memory for the cache blocks. Try increasing `gpu_memory_utilization` when initializing the engine. See https://docs.vllm.ai/en/latest/configuration/conserving_memory/ for more details.
+(EngineCore pid=2707629) Process EngineCore:
+(EngineCore pid=2707629) Traceback (most recent call last):
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=2707629)     self.run()
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/multiprocessing/process.py", line 108, in run
+(EngineCore pid=2707629)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 1112, in run_engine_core
+(EngineCore pid=2707629)     raise e
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 1082, in run_engine_core
+(EngineCore pid=2707629)     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=2707629)                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=2707629)     return func(*args, **kwargs)
+(EngineCore pid=2707629)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 848, in __init__
+(EngineCore pid=2707629)     super().__init__(
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 124, in __init__
+(EngineCore pid=2707629)     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=2707629)                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=2707629)     return func(*args, **kwargs)
+(EngineCore pid=2707629)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 258, in _initialize_kv_caches
+(EngineCore pid=2707629)     kv_cache_configs = get_kv_cache_configs(
+(EngineCore pid=2707629)                        ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/core/kv_cache_utils.py", line 1579, in get_kv_cache_configs
+(EngineCore pid=2707629)     _check_enough_kv_cache_memory(
+(EngineCore pid=2707629)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/core/kv_cache_utils.py", line 626, in _check_enough_kv_cache_memory
+(EngineCore pid=2707629)     raise ValueError(
+(EngineCore pid=2707629) ValueError: No available memory for the cache blocks. Try increasing `gpu_memory_utilization` when initializing the engine. See https://docs.vllm.ai/en/latest/configuration/conserving_memory/ for more details.
+[rank0]:[W1201 03:12:03.931127952 ProcessGroupNCCL.cpp:1553] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+(APIServer pid=2705948) Traceback (most recent call last):
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/bin/vllm", line 6, in <module>
+(APIServer pid=2705948)     sys.exit(main())
+(APIServer pid=2705948)              ^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/cli/main.py", line 75, in main
+(APIServer pid=2705948)     args.dispatch_function(args)
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/cli/serve.py", line 122, in cmd
+(APIServer pid=2705948)     uvloop.run(run_server(args))
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/uvloop/__init__.py", line 92, in run
+(APIServer pid=2705948)     return runner.run(wrapper())
+(APIServer pid=2705948)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/asyncio/runners.py", line 118, in run
+(APIServer pid=2705948)     return self._loop.run_until_complete(task)
+(APIServer pid=2705948)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705948)   File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/uvloop/__init__.py", line 48, in wrapper
+(APIServer pid=2705948)     return await main
+(APIServer pid=2705948)            ^^^^^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 672, in run_server
+(APIServer pid=2705948)     await run_server_worker(listen_address, sock, args, **uvicorn_kwargs)
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 686, in run_server_worker
+(APIServer pid=2705948)     async with build_async_engine_client(
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/contextlib.py", line 210, in __aenter__
+(APIServer pid=2705948)     return await anext(self.gen)
+(APIServer pid=2705948)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 100, in build_async_engine_client
+(APIServer pid=2705948)     async with build_async_engine_client_from_engine_args(
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/contextlib.py", line 210, in __aenter__
+(APIServer pid=2705948)     return await anext(self.gen)
+(APIServer pid=2705948)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 136, in build_async_engine_client_from_engine_args
+(APIServer pid=2705948)     async_llm = AsyncLLM.from_vllm_config(
+(APIServer pid=2705948)                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/async_llm.py", line 225, in from_vllm_config
+(APIServer pid=2705948)     return cls(
+(APIServer pid=2705948)            ^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/async_llm.py", line 154, in __init__
+(APIServer pid=2705948)     self.engine_core = EngineCoreClient.make_async_mp_client(
+(APIServer pid=2705948)                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=2705948)     return func(*args, **kwargs)
+(APIServer pid=2705948)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 130, in make_async_mp_client
+(APIServer pid=2705948)     return AsyncMPClient(*client_args)
+(APIServer pid=2705948)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=2705948)     return func(*args, **kwargs)
+(APIServer pid=2705948)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 887, in __init__
+(APIServer pid=2705948)     super().__init__(
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 535, in __init__
+(APIServer pid=2705948)     with launch_core_engines(
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/contextlib.py", line 144, in __exit__
+(APIServer pid=2705948)     next(self.gen)
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/utils.py", line 998, in launch_core_engines
+(APIServer pid=2705948)     wait_for_engine_startup(
+(APIServer pid=2705948)   File "/home/hice1/mincorvaia3/scratch/envs/amn/lib/python3.11/site-packages/vllm/v1/engine/utils.py", line 1057, in wait_for_engine_startup
+(APIServer pid=2705948)     raise RuntimeError(
+(APIServer pid=2705948) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
