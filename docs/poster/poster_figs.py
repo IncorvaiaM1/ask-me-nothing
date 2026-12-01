@@ -1,12 +1,14 @@
 import sys
-sys.path.insert(0, "/home/claude/amn4")
+
 from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from eval.paper_figures import (load_evals, seeds_for, _curve, field_rate,
                                 LOW_FIELDS, SENSITIVE_FIELDS, ARM_NAMES)
-runs = Path("runs/grpo"); out = Path("/home/claude/poster")
+runs = ROOT / "runs/grpo"; out = Path(__file__).resolve().parent
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.edgecolor": "#55606b", "axes.labelcolor": "#2b3640",
                      "xtick.color": "#55606b", "ytick.color": "#55606b"})
