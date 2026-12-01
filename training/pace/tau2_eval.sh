@@ -47,7 +47,10 @@ wait_ready() {   # port pid
 # Start the servers one after the other: vLLM sizes its cache from the memory free while it
 # profiles, so a second server loading at the same moment can leave it negative (the SFT run
 # on Dec 1 failed with -8.4 GiB of KV cache this way).
-vllm serve "$USER_MODEL" --port 8001 --max-model-len 32768 --gpu-memory-utilization 0.45 \
+# The intake domain's simulated user calls tools too, so its server needs tool calling on
+# (without it all 200 intake runs on Dec 1 failed with "auto tool choice requires ...").
+vllm serve "$USER_MODEL" --port 8001 --enable-auto-tool-choice --tool-call-parser hermes \
+    --max-model-len 32768 --gpu-memory-utilization 0.45 \
     > "runs/tau2/vllm-user-$LABEL.log" 2>&1 &
 USERSIM=$!
 trap 'kill $AGENT $USERSIM 2>/dev/null || true' EXIT
