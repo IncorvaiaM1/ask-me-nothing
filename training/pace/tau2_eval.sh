@@ -38,19 +38,24 @@ mkdir -p runs/tau2
 conda activate "$AMN_ENV"
 SERVED="$MODEL"; LORA=()
 if [ -n "$ADAPTER" ]; then SERVED="agent"; LORA=(--enable-lora --lora-modules "agent=$ADAPTER" --max-lora-rank 64); fi
-vllm serve "$MODEL" --port 8000 --enable-auto-tool-choice --tool-call-parser hermes --max-model-len 32768 \
-    --gpu-memory-utilization 0.35 "${LORA[@]}" > "runs/tau2/vllm-agent-$LABEL.log" 2>&1 &
-AGENT=$!
+wait_ready() {   # port pid
+    until curl -sf "http://localhost:$1/v1/models" > /dev/null; do
+        kill -0 "$2" 2>/dev/null || { echo "vLLM server on port $1 exited; see runs/tau2/"; exit 1; }
+        sleep 5
+    done
+}
+# Start the servers one after the other: vLLM sizes its cache from the memory free while it
+# profiles, so a second server loading at the same moment can leave it negative (the SFT run
+# on Dec 1 failed with -8.4 GiB of KV cache this way).
 vllm serve "$USER_MODEL" --port 8001 --max-model-len 32768 --gpu-memory-utilization 0.45 \
     > "runs/tau2/vllm-user-$LABEL.log" 2>&1 &
 USERSIM=$!
 trap 'kill $AGENT $USERSIM 2>/dev/null || true' EXIT
-for port in 8000 8001; do
-    until curl -sf "http://localhost:$port/v1/models" > /dev/null; do
-        kill -0 $AGENT 2>/dev/null && kill -0 $USERSIM 2>/dev/null || { echo "a vLLM server exited; see runs/tau2/"; exit 1; }
-        sleep 5
-    done
-done
+wait_ready 8001 $USERSIM
+vllm serve "$MODEL" --port 8000 --enable-auto-tool-choice --tool-call-parser hermes --max-model-len 32768 \
+    --gpu-memory-utilization 0.35 "${LORA[@]}" > "runs/tau2/vllm-agent-$LABEL.log" 2>&1 &
+AGENT=$!
+wait_ready 8000 $AGENT
 
 conda activate "$TAU2_ENV"
 NOTHINK='"extra_body": {"chat_template_kwargs": {"enable_thinking": false}}'
