@@ -1,29 +1,29 @@
 [
   {
-    "file": "/home/hice1/mincorvaia3/scratch/tau2-bench/data/simulations/amn-tiered-s0-retail/results.json",
+    "file": "/home/hice1/mincorvaia3/scratch/tau2-bench/data/simulations/amn-sft-retail/results.json",
     "simulations": 40,
     "pass_rate": 0.0,
     "mean_reward": 0.0,
-    "questions_per_conversation": 0.975,
-    "agent_messages_per_conversation": 4.525,
-    "tool_calls_per_conversation": 14.55
+    "questions_per_conversation": 1.0,
+    "agent_messages_per_conversation": 3.525,
+    "tool_calls_per_conversation": 13.425
   },
   {
-    "file": "/home/hice1/mincorvaia3/scratch/tau2-bench/data/simulations/amn-tiered-s0-airline/results.json",
+    "file": "/home/hice1/mincorvaia3/scratch/tau2-bench/data/simulations/amn-sft-airline/results.json",
     "simulations": 20,
-    "pass_rate": 0.0,
-    "mean_reward": 0.0,
-    "questions_per_conversation": 0.85,
-    "agent_messages_per_conversation": 1.1,
-    "tool_calls_per_conversation": 16.85
+    "pass_rate": 0.05263157894736842,
+    "mean_reward": 0.05263157894736842,
+    "questions_per_conversation": 0.95,
+    "agent_messages_per_conversation": 2.4,
+    "tool_calls_per_conversation": 15.35
   },
   {
-    "file": "/home/hice1/mincorvaia3/scratch/tau2-bench/data/simulations/amn-tiered-s0-intake/results.json",
+    "file": "/home/hice1/mincorvaia3/scratch/tau2-bench/data/simulations/amn-sft-intake/results.json",
     "simulations": 200,
     "pass_rate": 0.0,
     "mean_reward": 0.0,
     "questions_per_conversation": 0.0,
-    "agent_messages_per_conversation": 0.0,
-    "tool_calls_per_conversation": 0.0
+    "agent_messages_per_conversation": 1.405,
+    "tool_calls_per_conversation": 6.31
   }
 ]
