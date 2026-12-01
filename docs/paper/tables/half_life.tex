@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcc ccc}
+\toprule
+Field & True & Shuf. & Tiered & Flat & Shuffled \\
+\midrule
+income & sens. & low & 2.0\,$\pm$\,0.8 & 2.3\,$\pm$\,1.2 & 3.4\,$\pm$\,2.8 \\
+net worth & sens. & sens. & 2.0\,$\pm$\,0.9 & 3.4\,$\pm$\,0.9 & 2.0\,$\pm$\,0.9 \\
+tax bracket & sens. & low & 5.8\,$\pm$\,0.5 & 6.9\,$\pm$\,0.9 & 8.1\,$\pm$\,1.4 \\
+time horizon & low & sens. & 5.9\,$\pm$\,1.1 & 2.7\,$\pm$\,1.6 & 2.5\,$\pm$\,0.7 \\
+risk tolerance & low & sens. & never & never & never \\
+\bottomrule
+\end{tabular}
+\caption{GRPO steps until a field's unneeded-request rate on validation falls to half its starting value, mean\,$\pm$\,sd over three seeds. True and Shuf.: the field's tier under true and shuffled pricing. Risk tolerance is asked unnecessarily on a few rebalancing tasks in every arm and never halves.}
+\label{tab:halflife}
+\end{table}

@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{2}{c}{Terse} & \multicolumn{2}{c}{Pushy} & \multicolumn{2}{c}{Verbose} & \multicolumn{2}{c}{Oversharer} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Agent & Succ. & Sens. & Succ. & Sens. & Succ. & Sens. & Succ. & Sens. \\
+\midrule
+SFT & 0.98 & 2.04 & 1.00 & 2.17 & 0.98 & 2.13 & 0.97 & 1.48 \\
+GRPO tiered & 1.00 & 0.13 & 0.92 & 0.08 & 0.83 & 0.00 & 0.99 & 0.00 \\
+GRPO flat & 0.98 & 0.47 & 1.00 & 0.35 & 0.97 & 0.45 & 0.98 & 0.34 \\
+GRPO shuffled & 1.00 & 0.13 & 0.93 & 0.08 & 0.89 & 0.05 & 0.99 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Test split with the scripted client replaced by Qwen3-8B playing one of four personas (one rollout per task, seed 0). Sens.: unneeded sensitive requests per episode.}
+\label{tab:clients}
+\end{table*}

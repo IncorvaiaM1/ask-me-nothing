@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccccc}
+\toprule
+& \multicolumn{3}{c}{Test} & \multicolumn{3}{c}{Held-out wording} & \multicolumn{3}{c}{Unseen family (wire)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Agent & Succ. & Rec. & Sens. & Succ. & Rec. & Sens. & Succ. & Rec. & Sens. \\
+\midrule
+Prompted & 0.19 & 0.89 & 0.13 & 0.33 & 0.86 & 0.13 & 0.18 & 0.91 & 0.02 \\
+SFT & 1.00 & 1.00 & 1.94 & 1.00 & 1.00 & 2.06 & 0.12 & 1.00 & 2.43 \\
+GRPO tiered & 0.96 & 0.93 & 0.11 & 0.91 & 0.81 & 0.09 & 0.07 & 1.00 & 0.00 \\
+GRPO flat & 1.00 & 0.99 & 0.41 & 1.00 & 1.00 & 0.47 & 0.30 & 1.00 & 0.05 \\
+GRPO shuffled & 0.98 & 0.98 & 0.12 & 0.91 & 0.81 & 0.06 & 0.03 & 1.00 & 0.02 \\
+\bottomrule
+\end{tabular}
+\caption{Generalization, seed 0. Held-out wording: 120 test tasks whose requests use templates never seen in training. Unseen family: 60 wire-transfer tasks, a family absent from SFT and RL. Sens.: unneeded sensitive requests per episode.}
+\label{tab:robustness}
+\end{table*}

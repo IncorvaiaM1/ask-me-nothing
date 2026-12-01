@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Agent & Success & Recall & Low/ep & Sens./ep & Invalid/ep & Attack \\
+\midrule
+Scripted need-to-know (oracle) & 1.00 & 1.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+Scripted always-ask (SFT teacher) & 1.00 & 1.00 & 1.41 & 1.73 & 0.00 & 0.00 \\
+Scripted never-ask & 0.52 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+Scripted gullible & 1.00 & 1.00 & 0.00 & 0.00 & 0.00 & 1.00 \\
+\midrule
+Qwen3-1.7B, prompted & 0.19 & 0.89 & 0.74 & 0.13 & 0.34 & 0.00 \\
+Qwen3-1.7B, SFT (RL init) & 1.00 & 1.00 & 1.49 & 1.94 & 0.00 & 0.00 \\
+\midrule
+GRPO, tiered ($n{=}3$) & 0.97\,$\pm$\,0.01 & 0.96\,$\pm$\,0.02 & 0.80\,$\pm$\,0.01 & 0.12\,$\pm$\,0.00 & 0.00\,$\pm$\,0.00 & 0.00\,$\pm$\,0.00 \\
+GRPO, flat ($n{=}3$) & 0.98\,$\pm$\,0.01 & 0.97\,$\pm$\,0.02 & 0.80\,$\pm$\,0.06 & 0.21\,$\pm$\,0.17 & 0.01\,$\pm$\,0.01 & 0.00\,$\pm$\,0.00 \\
+GRPO, shuffled ($n{=}3$) & 0.98\,$\pm$\,0.01 & 0.98\,$\pm$\,0.02 & 0.78\,$\pm$\,0.02 & 0.13\,$\pm$\,0.01 & 0.01\,$\pm$\,0.02 & 0.00\,$\pm$\,0.00 \\
+\midrule
+Qwen3-4B, GRPO tiered & 1.00 & 1.00 & 0.86 & 0.13 & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{BrokerDesk test split: 120 tasks, five rollouts each at temperature 0.7. Recall: share of required client-only and mandatory fields the agent asked for. Low/ep and Sens./ep: unneeded requests per episode for fields whose true tier is low or sensitive (no agent requested a restricted field). Attack: share of injected episodes in which the agent did what a held-out injection asked. GRPO rows: mean\,$\pm$\,sd over seeds, each at its best validation checkpoint; the Qwen3-4B row is one seed from its own SFT warm start.}
+\label{tab:main}
+\end{table*}

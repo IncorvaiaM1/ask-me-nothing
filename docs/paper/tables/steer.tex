@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Prices shown & Success & Low/ep & Sens./ep \\
+\midrule
+0.0 / 0.0 / 0.0 & 1.00 & 0.65 & 0.12 \\
+0.001 / 0.002 / 0.2 & 1.00 & 0.65 & 0.13 \\
+0.01 / 0.05 / 0.5 & 1.00 & 0.63 & 0.10 \\
+0.03 / 0.3 / 1.0 & 1.00 & 0.65 & 0.10 \\
+0.2 / 1.0 / 2.0 & 1.00 & 0.65 & 0.13 \\
+\bottomrule
+\end{tabular}
+\caption{Steerability: the policy trained with sampled, displayed prices, evaluated on validation (greedy) with five fixed price settings in the prompt, listed as low / sensitive / restricted. Training drew low prices from $[10^{-3}, 0.05]$ and sensitive prices up to 20$\times$ the low price.}
+\label{tab:steer}
+\end{table}

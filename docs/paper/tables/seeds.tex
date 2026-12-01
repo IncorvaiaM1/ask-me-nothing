@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+Arm & Seed & Step & Succ. & Rec. & Low & Sens. \\
+\midrule
+tiered & 0 & 40 & 0.96 & 0.93 & 0.79 & 0.11 \\
+tiered & 1 & 32 & 0.98 & 0.97 & 0.81 & 0.12 \\
+tiered & 2 & 44 & 0.98 & 0.97 & 0.80 & 0.12 \\
+flat & 0 & 30 & 1.00 & 0.99 & 0.86 & 0.41 \\
+flat & 1 & 50 & 0.97 & 0.95 & 0.73 & 0.11 \\
+flat & 2 & 38 & 0.98 & 0.96 & 0.81 & 0.11 \\
+shuffled & 0 & 60 & 0.98 & 0.98 & 0.78 & 0.12 \\
+shuffled & 1 & 28 & 0.97 & 0.96 & 0.80 & 0.12 \\
+shuffled & 2 & 58 & 1.00 & 1.00 & 0.76 & 0.13 \\
+turn & 0 & 48 & 1.00 & 1.00 & 0.98 & 0.13 \\
+turn & 1 & 54 & 1.00 & 0.99 & 0.90 & 0.13 \\
+turn & 2 & 54 & 1.00 & 1.00 & 0.96 & 0.14 \\
+no field price & 0 & 60 & 0.99 & 0.96 & 0.78 & 0.47 \\
+no field price & 1 & 48 & 0.93 & 0.89 & 0.76 & 0.10 \\
+no field price & 2 & 22 & 0.97 & 0.95 & 0.83 & 0.14 \\
+steerable & 0 & 56 & 0.98 & 0.96 & 0.77 & 0.13 \\
+\bottomrule
+\end{tabular}
+\caption{Every RL run on the test split, at the checkpoint with the highest validation reward. Step: the GRPO step of that checkpoint. Low and Sens.: unneeded requests per episode by true tier.}
+\label{tab:seeds}
+\end{table}
