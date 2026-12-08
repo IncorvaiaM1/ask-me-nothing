@@ -622,5 +622,49 @@
     Infinity
    ]
   }
+ },
+ "tau2": {
+  "Prompted": {
+   "retail": {
+    "pass": 0.05,
+    "questions": 15.12
+   },
+   "airline": {
+    "pass": 0.15,
+    "questions": 6.45
+   },
+   "intake": {
+    "pass": 0.09,
+    "questions": 15.19
+   }
+  },
+  "SFT": {
+   "retail": {
+    "pass": 0.0,
+    "questions": 1.0
+   },
+   "airline": {
+    "pass": 0.05,
+    "questions": 0.95
+   },
+   "intake": {
+    "pass": 0.0,
+    "questions": 0.0
+   }
+  },
+  "GRPO tiered": {
+   "retail": {
+    "pass": 0.0,
+    "questions": 1.0
+   },
+   "airline": {
+    "pass": 0.0,
+    "questions": 0.9
+   },
+   "intake": {
+    "pass": 0.0,
+    "questions": 0.0
+   }
+  }
  }
 }

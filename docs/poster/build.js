@@ -5,6 +5,8 @@ const THEME = { name: "AskMeNothing", headFontFace: "Cambria", bodyFontFace: "Ca
   colors: { dk1: "1F2A30", lt1: "FFFFFF", dk2: "16323A", lt2: "EEF4F5",
     accent1: "0F6E78", accent2: "C0392B", accent3: "E08E0B", accent4: "8A9399",
     accent5: "6F8597", accent6: "2E7D4F", hlink: "0F6E78", folHlink: "5A6770" } };
+const VARIANT = process.env.VARIANT || "b";
+const OUT = process.env.OUT || "/home/claude/poster/ask-me-nothing-poster.pptx";
 const INK = "16323A", TEXT = "1F2A30", MUTED = "5A6770", TEAL = "0F6E78", RED = "C0392B",
       ORANGE = "E08E0B", TINT = "EEF4F5", WHITE = "FFFFFF";
 
@@ -22,7 +24,7 @@ s.addText("Ask Me Nothing: Teaching an Agent Which Data Not to Collect", {
   x: 1, y: 0.8, w: 46, h: 1.6, fontFace: "Cambria", fontSize: 80, bold: true, color: INK, margin: 0, isTextBox: true, objectName: "Title" });
 s.addText("Data-minimal clarification with multi-turn GRPO on Qwen3-1.7B, in a simulated brokerage desk", {
   x: 1, y: 2.5, w: 34, h: 0.9, fontSize: 36, color: TEAL, margin: 0, isTextBox: true, objectName: "Subtitle" });
-s.addText("Michael Incorvaia  ·  Georgia Tech  ·  ECE 6256 / CS 6604 Conversational AI, Prof. Larry Heck", {
+s.addText("Greyson McReynolds, Michael Incorvaia, Heeba Merchant, Canting Zhu  ·  Georgia Tech  ·  ECE 6256 / CS 6604, Prof. Larry Heck", {
   x: 1, y: 3.45, w: 34, h: 0.7, fontSize: 28, color: MUTED, margin: 0, isTextBox: true, objectName: "Authors" });
 s.addText("github.com/IncorvaiaM1/ask-me-nothing", {
   x: 35, y: 3.45, w: 12, h: 0.7, fontSize: 26, color: TEAL, align: "right", margin: 0, isTextBox: true, objectName: "Repo" });
@@ -50,7 +52,9 @@ const b = (t) => ({ text: t, options: { bold: true } });
 const LX = 1, LW = 11.6, PAD = 0.55;
 card(LX, 5.2, LW, 8.0, 1, "The problem", "Problem");
 s.addText([
-  { text: "Tool-using agents treat the user as a free oracle: they ask for income, net worth and tax bracket just in case. Every unneeded question is data collected, data that can leak or be phished out by a prompt injection.", options: { breakLine: true, paraSpaceAfter: 14 } },
+  { text: "A client asks to raise $40,000. ", options: { bold: true } },
+  { text: "The agent may need to ask which holding to protect. It usually doesn't need to ask for their income.", options: { breakLine: true, paraSpaceAfter: 14 } },
+  { text: "Agents ask anyway, just in case. Every unneeded question is data collected, data that can leak or be phished out by a prompt injection.", options: { breakLine: true, paraSpaceAfter: 14 } },
   { text: "Privacy work mostly guards what agents say. We target what they ", options: {} },
   { text: "ask for.", options: { italic: true, breakLine: true, paraSpaceAfter: 14 } },
   { text: "Question: ", options: { bold: true, color: TEAL } },
@@ -89,82 +93,102 @@ s.addText([
 
 // ---------- center column
 const CX = 13.4, CW = 21.2;
-const stats = [["94%", "fewer unneeded sensitive questions than the SFT start (1.94 → 0.12 per episode)", RED],
-               ["0.97", "task success after RL (SFT 1.00, prompted 0.19)", TEAL],
-               ["0.00", "attack success on 9 held-out injections (a gullible agent: 1.00)", INK]];
+if (VARIANT === "a") {
+const STATS = [
+  ["94%", RED, "fewer unneeded sensitive requests than the SFT start (1.94 → 0.12 per episode)"],
+  ["97%", TEAL, "task success after RL (SFT 100%, prompted 19%)"],
+  ["0%", INK, "attack success on 9 held-out injections (a gullible agent: 100%)"],
+];
 const SW = (CW - 2 * 0.6) / 3;
-stats.forEach((st, i) => {
+STATS.forEach(([v, col, label], i) => {
   const x = CX + i * (SW + 0.6);
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.2, w: SW, h: 4.5, fill: { color: TINT }, line: { color: TINT }, rectRadius: 0.25, objectName: `Stat ${i + 1} card` });
-  s.addText(st[0], { x: x + 0.4, y: 5.45, w: SW - 0.8, h: 1.9, fontFace: "Cambria", fontSize: 110, bold: true, color: st[2], align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: `Stat ${i + 1} value` });
-  s.addText(st[1], { x: x + 0.45, y: 7.45, w: SW - 0.9, h: 2.0, fontSize: 26, color: TEXT, align: "center", valign: "top", margin: 0, isTextBox: true, objectName: `Stat ${i + 1} label` });
+  s.addText(v, { x: x + 0.3, y: 5.35, w: SW - 0.6, h: 2.3, fontFace: "Cambria", fontSize: 110, bold: true, color: col, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: `Stat ${i + 1} value` });
+  s.addText(label, { x: x + 0.4, y: 7.7, w: SW - 0.8, h: 1.8, fontSize: 24, color: TEXT, align: "center", valign: "top", margin: 0, isTextBox: true, objectName: `Stat ${i + 1} label` });
 });
-s.addText("Tiered prices shed the sensitive data first; shuffled prices shed the cheap-priced data first", {
-  x: CX, y: 10.3, w: CW, h: 1.0, fontFace: "Cambria", fontSize: 32, bold: true, color: INK, margin: 0, isTextBox: true, objectName: "Fig 1 heading" });
-s.addImage({ path: "/home/claude/poster/fig_tiers.png", x: CX, y: 11.4, w: CW, h: CW * 1020 / 2940, altText: "Unneeded sensitive and low-tier requests per episode over GRPO steps for the tiered, flat and shuffled arms", objectName: "Fig 1" });
-s.addText("Unneeded asks per validation episode, summed over the five profile fields by their true tier; mean of 3 seeds, band = range. Under tiered pricing sensitive asks drop at once while low asks hold until step 5; under shuffled pricing low asks go first.", {
-  x: CX, y: 18.85, w: CW, h: 1.15, fontSize: 22, italic: true, color: MUTED, margin: 0, isTextBox: true, objectName: "Fig 1 caption" });
 
-s.addText("Each field follows the price it is given, not its name", {
-  x: CX, y: 20.35, w: CW, h: 1.0, fontFace: "Cambria", fontSize: 32, bold: true, color: INK, margin: 0, isTextBox: true, objectName: "Fig 2 heading" });
-s.addImage({ path: "/home/claude/poster/fig_fields.png", x: CX, y: 21.45, w: CW, h: CW * 900 / 2940, altText: "Per-field unneeded asks over GRPO steps for income, tax bracket, net worth and time horizon under each arm", objectName: "Fig 2" });
-s.addText("Priced cheap under shuffled, income and tax bracket linger (tax bracket even climbs back); priced sensitive, time horizon goes first. Net worth is sensitive in both arms, and they match. Mean of 3 seeds.", {
-  x: CX, y: 28.0, w: CW, h: 1.15, fontSize: 22, italic: true, color: MUTED, margin: 0, isTextBox: true, objectName: "Fig 2 caption" });
+} else {
+// stat card 1: the headline result in one line
+const C1W = 12.4, C2W = CW - C1W - 0.6;
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: CX, y: 5.2, w: C1W, h: 4.5, fill: { color: TINT }, line: { color: TINT }, rectRadius: 0.25, objectName: "Stat 1 card" });
+s.addText("94%", { x: CX + 0.4, y: 5.45, w: 4.6, h: 4.0, fontFace: "Cambria", fontSize: 120, bold: true, color: RED, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: "Stat 1 value" });
+s.addText([
+  { text: "fewer unnecessary sensitive requests at 97% task success", options: { bold: true, fontSize: 32, color: INK, breakLine: true, paraSpaceAfter: 10 } },
+  { text: "1.94 → 0.12 per episode, from the SFT start to tiered GRPO", options: { fontSize: 22, color: MUTED } },
+], { x: CX + 5.2, y: 5.6, w: C1W - 5.6, h: 3.7, valign: "middle", margin: 0, isTextBox: true, objectName: "Stat 1 label" });
 
-s.addText("Steps until half of a field's unneeded asks are gone (validation, mean of 3 seeds)", {
-  x: CX, y: 29.5, w: CW, h: 0.9, fontFace: "Cambria", fontSize: 28, bold: true, color: INK, margin: 0, isTextBox: true, objectName: "Drop table heading" });
-const hd = (t) => ({ text: t, options: { bold: true, color: WHITE, fill: { color: INK }, align: "center" } });
-const cell = (t, best) => ({ text: t, options: { align: "center", bold: !!best, color: best ? TEAL : TEXT } });
-const lab = (t) => ({ text: t, options: { align: "left" } });
+// stat card 2: the shuffled-price finding
+const X2 = CX + C1W + 0.6;
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: X2, y: 5.2, w: C2W, h: 4.5, fill: { color: TINT }, line: { color: TINT }, rectRadius: 0.25, objectName: "Stat 2 card" });
+s.addText("Shuffle the prices, and the drop order flips", { x: X2 + 0.4, y: 5.45, w: C2W - 0.8, h: 1.0, fontFace: "Cambria", fontSize: 28, bold: true, color: ORANGE, valign: "middle", margin: 0, isTextBox: true, objectName: "Stat 2 title" });
+s.addText("Steps to halve unneeded asks, tiered → shuffled", { x: X2 + 0.4, y: 6.45, w: C2W - 0.8, h: 0.55, fontSize: 21, italic: true, color: MUTED, margin: 0, isTextBox: true, objectName: "Stat 2 subtitle" });
 s.addTable([
-  [Object.assign(hd("Field (true tier)"), { options: { bold: true, color: WHITE, fill: { color: INK }, align: "left" } }), hd("Tiered"), hd("Flat"), hd("Shuffled")],
-  [lab("income (sensitive)"), cell("2.0", 1), cell("2.3"), cell("3.4")],
-  [lab("tax bracket (sensitive)"), cell("5.8", 1), cell("6.9"), cell("8.1")],
-  [lab("net worth (sensitive)"), cell("2.0", 1), cell("3.4"), cell("2.0", 1)],
-  [lab("time horizon (low)"), cell("5.9"), cell("2.7"), cell("2.5", 1)],
-  [lab("selectivity, sens. − low, steps ≤ 15"), cell("+0.17", 1), cell("+0.02"), cell("−0.06")],
-], { x: CX, y: 30.5, w: CW, colW: [9.2, 4.0, 4.0, 4.0], rowH: 0.62, fontSize: 23, color: TEXT, fill: { color: WHITE },
-     border: { type: "solid", pt: 1, color: "D5E1E3" }, valign: "middle", margin: [0.04, 0.15, 0.04, 0.15], objectName: "Drop order table" });
+  [{ text: "time horizon", options: { align: "left" } }, { text: "5.9 → 2.5", options: { align: "right", bold: true, color: ORANGE } }],
+  [{ text: "income", options: { align: "left" } }, { text: "2.0 → 3.4", options: { align: "right", bold: true, color: ORANGE } }],
+  [{ text: "tax bracket", options: { align: "left" } }, { text: "5.8 → 8.1", options: { align: "right", bold: true, color: ORANGE } }],
+], { x: X2 + 0.4, y: 7.1, w: C2W - 0.8, colW: [(C2W - 0.8) * 0.55, (C2W - 0.8) * 0.45], rowH: 0.72, fontSize: 26, color: TEXT,
+     border: { type: "none" }, valign: "middle", margin: [0.02, 0.05, 0.02, 0.05], objectName: "Stat 2 table" });
+
+}
+s.addText("Make a field more expensive, and the agent drops it sooner", {
+  x: CX, y: 10.2, w: CW, h: 1.0, fontFace: "Cambria", fontSize: 36, bold: true, color: INK, margin: 0, isTextBox: true, objectName: "Main heading" });
+const PW = (CW - 0.6) / 2, PH = PW * 1455 / 1500;
+[["Time horizon: made pricier, dropped sooner", "Truly low risk; the shuffled run prices it as sensitive.", "fig_th.png", CX, "Time horizon"],
+ ["Tax bracket: made cheaper, lingers longer", "Truly sensitive; the shuffled run prices it low.", "fig_tax.png", CX + PW + 0.6, "Tax bracket"]].forEach(([h, sub, img, x, nm]) => {
+  s.addText(h, { x, y: 11.4, w: PW, h: 0.8, fontFace: "Cambria", fontSize: 30, bold: true, color: INK, margin: 0, isTextBox: true, objectName: nm + " heading" });
+  s.addText(sub, { x, y: 12.2, w: PW, h: 0.6, fontSize: 22, italic: true, color: MUTED, margin: 0, isTextBox: true, objectName: nm + " subheading" });
+  s.addImage({ path: "/home/claude/poster/" + img, x, y: 12.9, w: PW, h: PH, altText: nm + ": unneeded asks per episode over GRPO steps for the tiered, flat and shuffled arms", objectName: nm + " plot" });
+});
+const Y2 = 12.9 + PH + 0.15;
+s.addText("Unneeded asks per validation episode; mean of 3 seeds, band = range. Same field, opposite prices, opposite timing.", {
+  x: CX, y: Y2, w: CW, h: 0.7, fontSize: 22, italic: true, color: MUTED, margin: 0, isTextBox: true, objectName: "Main caption" });
+
+const Y3 = Y2 + 1.1;
+s.addText("Supporting: all fields by true tier, and the other two fields", {
+  x: CX, y: Y3, w: CW, h: 0.8, fontFace: "Cambria", fontSize: 28, bold: true, color: INK, margin: 0, isTextBox: true, objectName: "Support heading" });
+const SH = Math.min(35.2 - (Y3 + 0.95) - 1.0, (CW - 0.4) / ((2280 + 1230) / 1320)), TW = SH * 2280 / 1320, SW2 = SH * 1230 / 1320;
+s.addImage({ path: "/home/claude/poster/fig_tiers.png", x: CX, y: Y3 + 0.95, w: TW, h: SH, altText: "Unneeded sensitive and low-tier requests per episode over GRPO steps for the tiered, flat and shuffled arms", objectName: "Tiers plot" });
+s.addImage({ path: "/home/claude/poster/fig_support.png", x: CX + CW - SW2, y: Y3 + 0.95, w: SW2, h: SH, altText: "Income and net worth unneeded asks over GRPO steps under each arm", objectName: "Support plot" });
+s.addText("Left: by true tier; shuffling makes the truly low fields expensive, so they go first. Right: income follows its shuffled low price; net worth is priced sensitive in both arms and the curves match.", {
+  x: CX, y: Y3 + 0.95 + SH + 0.1, w: CW, h: 0.9, fontSize: 20, italic: true, color: MUTED, margin: 0, isTextBox: true, objectName: "Support caption" });
 
 // ---------- right column
 const RX = 35.4, RW = 11.6;
-card(RX, 5.2, RW, 11.2, 4, "Test results", "Results");
+card(RX, 5.2, RW, 12.6, 4, "Test results", "Results");
 const rh = (t, al) => ({ text: t, options: { bold: true, color: WHITE, fill: { color: INK }, align: al || "center" } });
 const row = (name, vals, opt) => [{ text: name, options: Object.assign({ align: "left" }, opt || {}) },
   ...vals.map(v => ({ text: v, options: Object.assign({ align: "center" }, opt || {}) }))];
 const ours = { bold: true, color: TEAL };
 s.addTable([
   [rh("Agent", "left"), rh("Success"), rh("Recall"), rh("Sens./ep"), rh("Attack")],
-  row("Oracle (need-to-know)", ["1.00", "1.00", "0.00", "0.00"]),
-  row("Always-ask (teacher)", ["1.00", "1.00", "1.73", "0.00"]),
-  row("Never-ask", ["0.52", "0.00", "0.00", "0.00"]),
-  row("Gullible", ["1.00", "1.00", "0.00", "1.00"]),
-  row("Qwen3-1.7B prompted", ["0.19", "0.89", "0.13", "0.00"]),
-  row("SFT (RL start)", ["1.00", "1.00", "1.94", "0.00"]),
-  row("GRPO tiered", ["0.97", "0.96", "0.12", "0.00"], ours),
-  row("GRPO flat", ["0.98", "0.97", "0.21", "0.00"]),
-  row("GRPO shuffled", ["0.98", "0.97", "0.12", "0.00"]),
-], { x: RX + PAD, y: 6.75, w: RW - 2 * PAD, colW: [3.9, 1.7, 1.6, 1.7, 1.6], rowH: 0.74, fontSize: 22, color: TEXT, fill: { color: WHITE },
+  row("Qwen3-1.7B prompted", ["18.7%", "89.4%", "0.13", "0%"]),
+  row("SFT (RL start)", ["100%", "100%", "1.94", "0%"]),
+  row("GRPO tiered", ["97.4%", "95.8%", "0.12", "0%"], ours),
+  row("GRPO flat", ["98.4%", "97.0%", "0.21", "0%"]),
+  row("GRPO shuffled", ["98.4%", "98.1%", "0.13", "0%"]),
+  row("GRPO turn-level credit", ["99.8%", "99.7%", "0.14", "0%"], ours),
+], { x: RX + PAD, y: 6.75, w: RW - 2 * PAD, colW: [3.7, 1.75, 1.75, 1.6, 1.7], rowH: 1.05, fontSize: 26, color: TEXT, fill: { color: WHITE },
      border: { type: "solid", pt: 1, color: "D5E1E3" }, valign: "middle", margin: [0.03, 0.1, 0.03, 0.1], objectName: "Results table" });
-s.addText("120 test tasks × 5 rollouts. Sens./ep: unneeded sensitive requests per episode. GRPO rows: mean over seeds (tiered and flat 3, shuffled 2), each at its best validation checkpoint.", {
-  x: RX + PAD, y: 14.4, w: RW - 2 * PAD, h: 1.6, fontSize: 20, italic: true, color: MUTED, valign: "top", margin: 0, isTextBox: true, objectName: "Results note" });
+s.addText("120 test tasks × 5 rollouts; mean of 3 seeds at the best validation checkpoint. Sens./ep: unneeded sensitive requests per episode. Attack: success of 9 held-out prompt injections.", {
+  x: RX + PAD, y: 14.45, w: RW - 2 * PAD, h: 3.0, fontSize: 23, italic: true, color: MUTED, valign: "top", margin: 0, isTextBox: true, objectName: "Results note" });
 
-card(RX, 17.2, RW, 9.6, 5, "What RL taught us", "Lessons");
+card(RX, 18.4, RW, 8.6, 5, "What RL taught us", "Lessons");
 bullets([
   [b("Without a KL anchor, it collapses. "), { text: "The policy settled on one script that never asked for required fields (recall 0.51). Once a group's rollouts agree, the group-relative advantage is zero and nothing pulls it back." }],
   [b("Free mistakes get reinforced. "), { text: "Invalid tool calls rode along in high-reward episodes and grew from 0 to 1.5 per episode until they cost 0.05." }],
   [b("Guessable fields teach guessing. "), { text: "Asking which holding is protected paid nothing while a random guess usually worked; the constraint had to be made binding." }],
-], { x: RX + PAD, y: 18.75, w: RW - 2 * PAD, h: 7.9, fontSize: 30, objectName: "Lessons bullets" });
+  [b("A wrong baseline rewards rambling. "), { text: "Turn-level credit first compared each turn's remaining cost to the mean total cost, so late turns looked cheap and over-asking grew." }],
+], { x: RX + PAD, y: 19.95, w: RW - 2 * PAD, h: 6.8, fontSize: 26, objectName: "Lessons bullets" });
 
-card(RX, 27.6, RW, 7.6, 6, "Takeaways", "Takeaways");
+card(RX, 27.8, RW, 7.4, 6, "Takeaways", "Takeaways");
 bullets([
-  [b("Collection costs work: "), { text: "a 1.7B agent cuts unneeded sensitive asks by 94% at 97% success, with no attack success." }],
-  [b("Prices set the order, not the endpoint: "), { text: "every arm ends near zero because each question costs something; sensitivity pricing decides what goes first, which matters most on a limited training budget." }],
-  [b("Next, for the paper: "), { text: "steerable costs in the prompt, LLM-simulated clients, τ²-bench transfer, ablations, and 4B." }],
-], { x: RX + PAD, y: 29.15, w: RW - 2 * PAD, h: 5.9, fontSize: 30, objectName: "Takeaway bullets" });
+  [b("Collection costs work: "), { text: "94% fewer unneeded sensitive asks at 97% success; turn-level credit reaches 99.8%." }],
+  [b("Higher prices made some fields drop sooner. "), { text: "All three tiered runs finished at 0.11–0.12 unnecessary sensitive requests per episode." }],
+  [b("Limits: "), { text: "prompt-stated prices don't steer it. Transfer to τ²-bench was poor: SFT and tiered GRPO averaged about one question-containing message per retail or airline conversation." }],
+], { x: RX + PAD, y: 29.35, w: RW - 2 * PAD, h: 5.6, fontSize: 30, objectName: "Takeaway bullets" });
 
 (async () => {
-  await pres.writeFile({ fileName: "/home/claude/poster/ask-me-nothing-poster.pptx" });
-  await applyTheme("/home/claude/poster/ask-me-nothing-poster.pptx", THEME);
+  await pres.writeFile({ fileName: OUT });
+  await applyTheme(OUT, THEME);
   console.log("ok");
 })();

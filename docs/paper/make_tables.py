@@ -224,6 +224,35 @@ def half_life_table() -> dict:
     return stats
 
 
+def tau2_table() -> dict:
+    """tau2-bench summaries written by eval.tau2_summary into runs/tau2/summary-<label>.md."""
+    rows, stats = [], {}
+    spec = [("qwen-prompted", "Prompted"), ("sft", "SFT"), ("tiered-s0", "GRPO tiered")]
+    for lab, name in spec:
+        f = ROOT / "runs" / "tau2" / f"summary-{lab}.md"
+        if not f.exists():
+            continue
+        dom = {}
+        for line in f.read_text().splitlines():
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) == 7 and cells[0].startswith("amn-"):
+                dom[cells[0].rsplit("-", 1)[1]] = {"pass": float(cells[2]), "questions": float(cells[4])}
+        stats[name] = dom
+        cells = []
+        for d in ("retail", "airline", "intake"):
+            x = dom.get(d)
+            cells += [f2(x and x["pass"]), "--" if not x else f"{x['questions']:.1f}"]
+        rows.append(f"{name} & " + " & ".join(cells) + " \\\\")
+    head = ("& \\multicolumn{2}{c}{Retail} & \\multicolumn{2}{c}{Airline} & \\multicolumn{2}{c}{Intake} \\\\\n"
+            "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}\n"
+            "Agent & Pass & Q/conv & Pass & Q/conv & Pass & Q/conv")
+    table("tau2", "lcccccc", head, rows,
+          "$\\tau^2$-bench with Qwen3-8B as the simulated user (40 retail, 20 airline and 200 intake "
+          "tasks, one trial each). Q/conv: agent messages to the user that contain a question, per conversation.",
+          "tab:tau2", sep=3)
+    return stats
+
+
 def seed_table() -> None:
     rows = []
     for arm in ("tiered", "flat", "shuffled", "turn", "no_collection_cost", "steerable"):
@@ -243,7 +272,8 @@ def seed_table() -> None:
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     stats = {"main": main_table(), "ablations": ablation_table(), "robustness": robustness_table(),
-             "clients": client_table(), "steer": steer_table(), "half_life": half_life_table()}
+             "clients": client_table(), "steer": steer_table(), "half_life": half_life_table(),
+             "tau2": tau2_table()}
     seed_table()
     (ROOT / "docs" / "paper" / "numbers.json").write_text(json.dumps(stats, indent=1, default=str))
     print("wrote", sorted(p.name for p in OUT.glob("*.tex")))
