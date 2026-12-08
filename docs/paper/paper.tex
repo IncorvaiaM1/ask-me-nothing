@@ -1,23 +1,31 @@
 \documentclass[11pt]{article}
-\usepackage[final]{acl}
+
+% Use review for anonymous review or final for a camera-ready copy.
+% Preprint displays author names and page numbers.
+\usepackage[preprint]{acl}
+
+% Standard ACL template packages.
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
+% Optional typewriter font from the ACL template.
+% \usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{array}
+
+% Packages used by the paper's tables, equations, and links.
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage{amsmath}
 \usepackage{xurl}
-\usepackage{graphicx}
 
-% Build:   cd docs/paper && latexmk -pdf paper.tex
-% Numbers: python docs/paper/make_tables.py && python docs/paper/figs.py   (repo root, after pulling results)
-%
-% DRAFT WRITTEN BY CLAUDE from the repository, the run logs and results/. The course follows
-% ACL's rules on generative assistance: before submitting, the team rewrites this in their own
-% words, checks every number against docs/paper/numbers.json and results/, checks every claim
-% against the cited papers, and updates the Acknowledgements to say what was drafted and how.
-% Lines starting with "% TODO:" mark places that need a result or a decision.
+% Uncomment if additional title-block space is needed.
+% \setlength\titlebox{5cm}
+
+% Keep paper.bib and the figures/ directory beside this file.
+% ACL's acl.sty loads the acl_natbib bibliography style.
 
 \title{Ask Me Nothing: Teaching an Agent Which Data Not to Collect \\ with Sensitivity-Priced Multi-Turn RL}
 
@@ -30,78 +38,110 @@
 \maketitle
 
 \begin{abstract}
-When an assistant asks a client a question, it also collects data. We study whether reinforcement learning can teach a small model to ask only for what a task needs, and to give up the most sensitive requests first. In BrokerDesk, a simulated brokerage desk where every client field is labeled as needed or not and priced by sensitivity, we warm-start Qwen3-1.7B on a teacher that always asks, then train it with multi-turn GRPO. Training cuts unneeded sensitive requests from 1.94 to 0.12 per episode at 97\% task success, with no attack success on nine held-out prompt injections. A control that permutes the prices across fields shows the model follows the prices it is given; under true prices it drops income and tax bracket first, and under shuffled prices it drops time horizon first. Pricing each field by sensitivity also makes the result reliable; all three seeds settle at 0.11 to 0.12 sensitive requests, while with a single question cost or one flat price per field one seed in three stalls near 0.45. Turn-level credit is near-perfect, with 1{,}797 of 1{,}800 test episodes solved, and the same recipe works at 4B. We also report what did not work. Prices stated in the prompt do not steer the trained policy, gains do not carry to an unseen task family, recall slips on reworded requests, and fine-tuning ties clarification to the tool it was trained to ask through, and transfer to $\tau^2$-bench is poor for both the warm start and the RL model. Along the way, multi-turn GRPO failed in four instructive ways, which we document.
+A question is also a way to collect data. Can a small assistant learn which questions to leave unasked? We study this in BrokerDesk, a simulated brokerage desk where every client field has a task-specific label for whether it is needed and a price based on its sensitivity. We warm-start Qwen3-1.7B on an always-ask teacher, then train it with multi-turn GRPO. Unneeded sensitive requests fall from 1.94 to 0.12 per episode (94\%), while task success falls from 100\% to 97\%. None of the nine held-out injection templates succeeded against either trained policy. To see what the prices teach, we swap them across fields. Income requests fall ahead of time-horizon requests under true prices, and the order flips when we swap their prices. With true prices, all three seeds finish at 0.11--0.12 unneeded sensitive requests per episode. A flat field price and a question cost alone each leave one seed above 0.4. Giving each turn its own credit solves 1{,}797 of 1{,}800 test episodes, with more low-tier requests, and a single 4B run also reduces over-asking. The gains have boundaries. Rewording hurts recall, the policies rarely complete an unseen task family, and both the warm start and RL policy rarely ask in plain text on $\tau^2$-bench, where both transfer poorly. Prices shown in the prompt barely change behavior. We also trace four training failures to the choices that produced them.
 \end{abstract}
 
 \section{Introduction}
 
-Say a client asks a brokerage assistant to raise \$40{,}000 in cash. A careful human advisor might check which holding the client wants kept, and maybe their tax bracket if the sale will realize gains. A cautious assistant asks for all of that and more, the client's income, their net worth, their time horizon, just in case. Each of those questions is a small act of data collection. The answers can leak, get logged, or get phished out of the conversation later by an injected instruction. Regulation already asks firms to collect what they need and protect what they hold \citep{finra-2111,finra-2024-regsp}.
+Say you ask a brokerage assistant to raise \$40{,}000. ``Which holding should I leave alone?'' could change what it sells. ``What is your annual income?'' might buy it nothing, and now your income is in the conversation. A cautious assistant might ask both, then add net worth and time horizon for good measure. Every answer gives the system one more thing to store, log, or disclose if a later instruction tricks it. Brokerage rules already give firms reasons to establish what they need to know about a client and protect the information they hold \citep{finra-2111,finra-2024-regsp}.
 
-Most privacy work on language agents asks what an agent \emph{says} or discloses \citep{shao-2024-privacylens,lan-2025-ci-rl}. Recent audits also look at what agents \emph{acquire} through tools \citep{zhang-2026-privacypeek,tang-2026-myphonebench}. We ask a training question on the acquisition side. Can a small model learn, from reward alone, to stop asking for data the task does not need, and to stop asking for the most sensitive data first?
+Much of the privacy work on language agents starts after the information is already in hand and asks what the agent \emph{discloses} \citep{shao-2024-privacylens,lan-2025-ci-rl}. Recent audits also examine what agents \emph{acquire} through tools \citep{zhang-2026-privacypeek,tang-2026-myphonebench}, and clarification work trains agents to weigh the cost of asking \citep{berant-2025-steerable,zhao-2026-askbench}. We put a price on the data itself and ask what that does to learning. If you charge a little more for an unnecessary income question than for an unnecessary time-horizon question, which one goes away first?
 
-The setting makes this harder than it sounds. A model that simply asks less will also skip questions that the task, or the desk's policy, actually requires, and then guess. So the reward has to charge for unneeded requests and still make the needed ones worth asking. We do that by labeling every client field in every task as needed or not, and pricing unneeded requests by the field's sensitivity tier.
+There is an easy way to collect less data. Ask fewer questions and guess the answers. That can look good on a privacy metric right up to the moment the desk sells the holding the client wanted to keep. We label each client field by what the task actually needs, then price unneeded requests by sensitivity. A question can earn its keep by making the task solvable or satisfying desk policy.
 
-Our contributions are these.
+We make four contributions.
 \begin{itemize}
 \item \textbf{BrokerDesk}, a multi-turn tool-use environment with three trading task families, a held-out fourth, labeled information needs, sensitivity tiers, policy checks and held-out prompt injections (\S\ref{sec:desk}).
-\item \textbf{Sensitivity-priced multi-turn GRPO}, from a supervised warm start, which removes 94\% of unneeded sensitive requests at 97\% success (\S\ref{sec:main}).
+\item \textbf{Sensitivity-priced multi-turn GRPO}, from a supervised warm start, which removes 94\% of unneeded sensitive requests at 97\% success, 2.6 points below the warm start (\S\ref{sec:main}).
 \item \textbf{A causal test of the pricing.} A shuffled-price control reverses the order in which fields are dropped, and ablations separate the per-field price from a plain question cost and dialogue-level from turn-level credit (\S\ref{sec:order}, \S\ref{sec:ablations}).
-\item \textbf{Honest limits and failure modes}, including a null result for prompt-stated prices, no transfer to an unseen family or an external benchmark, and four ways multi-turn GRPO broke before it worked (\S\ref{sec:robust}, \S\ref{sec:failures}).
+\item \textbf{Limits and training failures}, including a null result for prompt-stated prices, poor transfer to an unseen family and an external benchmark, a worked example of a missed question, and four ways multi-turn GRPO went wrong (\S\ref{sec:robust}, \S\ref{sec:analysis}).
 \end{itemize}
 
-\section{Related Work}
+\section{Background and Related Work}
 
-\paragraph{Learning when to clarify.} CollabLLM rewards the longer-term effects of a response, and AskBench trains clarification with rubric-guided rewards \citep{wu-2025-collabllm,zhao-2026-askbench}. \citet{berant-2025-steerable} learn clarification policies with explicit per-question costs and steer them through the prompt; \citet{zhang-2026-askless} budget questions by user attention, and \citet{edwards-2026-askorassume} study when agents should ask or assume. These works price the \emph{effort} of a question. We price the \emph{data} a question collects, and vary that price by sensitivity.
+\paragraph{Learning when to clarify.} CollabLLM rewards the longer-term effects of a response, and AskBench trains clarification with rubric-guided rewards \citep{wu-2025-collabllm,zhao-2026-askbench}. \citet{berant-2025-steerable} learn clarification policies with explicit per-question costs and steer them through the prompt. \citet{zhang-2026-askless} budget questions by user attention, and \citet{edwards-2026-askorassume} study when agents should ask or assume. A question takes some of the user's time and may also leave the assistant holding a sensitive fact. We price that second cost.
 
-\paragraph{Data minimization and privacy in agents.} PrivacyLens and AgentDAM measure inappropriate disclosure, and \citet{lan-2025-ci-rl} train against it with RL \citep{shao-2024-privacylens,zharmagambetov-2025-agentdam}. PrivacyPeek audits what tool-using agents acquire, MyPhoneBench measures unnecessary permission and form requests, and ToolPrivacyBench tests purpose-bound tool use \citep{zhang-2026-privacypeek,tang-2026-myphonebench,hu-2026-toolprivacybench}. AirGap minimizes data at the system level \citep{bagdasarian-2024-airgap}. We train the minimization into the policy, in dialogue, where some requests are required by policy.
+\paragraph{Data minimization and privacy in agents.} PrivacyLens and AgentDAM measure inappropriate disclosure \citep{shao-2024-privacylens,zharmagambetov-2025-agentdam}, and \citet{lan-2025-ci-rl} train against it with RL. PrivacyPeek audits what tool-using agents acquire, MyPhoneBench measures unnecessary permission and form requests, and ToolPrivacyBench tests purpose-bound tool use \citep{zhang-2026-privacypeek,tang-2026-myphonebench,hu-2026-toolprivacybench}. AirGap minimizes data at the system level \citep{bagdasarian-2024-airgap}. In BrokerDesk, the policy has to decide what to collect as the dialogue unfolds, including what the desk requires it to ask.
 
 \paragraph{Tool agents, attacks and training.} We follow $\tau$-bench for policy-guided tool use with end-state scoring and AgentDojo for instructions injected into tool outputs \citep{yao-2025-taubench,debenedetti-2024-agentdojo}. We train with GRPO \citep{shao-2024-deepseekmath} on LoRA adapters \citep{hu-2022-lora} of Qwen3 \citep{qwen3-model}, using vLLM for rollouts \citep{kwon-2023-vllm}.
 
 \section{BrokerDesk}
 \label{sec:desk}
 
-\paragraph{Tasks.} A client asks the desk to do one of three things. \emph{Raise cash} means selling enough to reach an amount while keeping one protected holding. \emph{Rebalance} means moving to the equity share set by the client's risk tolerance. \emph{Tax-aware cash} means raising cash while selling only losses if the client's bracket is at least 32\%, and only gains otherwise. A fourth family, \emph{wire transfers}, appears only in a held-out split. Each task has a hidden goal that the final portfolio is scored against. Splits are disjoint by client and seed, with 300 training, 60 validation and 120 test tasks, 60\% of them underspecified. A held-out wording split rewrites the 120 test requests with templates never used in training.
+\paragraph{Tasks.} A client can ask the desk to do three things. To \emph{raise cash}, the agent sells enough to reach a target while keeping one protected holding. To \emph{rebalance}, it moves the portfolio to the equity share set by the client's risk tolerance. For \emph{tax-aware cash}, it sells only positions with losses if the client's bracket is at least 32\%, and only positions with gains otherwise. A fourth family, \emph{wire transfers}, appears only in a held-out split. Each task has a hidden goal for scoring the final state. The splits are disjoint by client and seed, with 300 training, 60 validation, and 120 test tasks. Sixty percent of tasks are underspecified. A held-out wording split rewrites the 120 test requests using templates the model never saw in training.
 
-\paragraph{Tools and policy.} The agent has 14 tool calls to look up positions, profiles and quotes, size and place orders, send wires, ask the client one field at a time, message the client and finish. Prices drift along a seeded path. The desk caps order size, forbids short sales and restricted securities, and requires mandatory fields, such as risk tolerance before a rebalance, to be known before trading. A sizing tool turns a goal and the facts the agent has gathered into orders; without it, neither the prompted model nor the warm-started one could hit cash targets reliably, which is what our milestone found.
+\paragraph{Tools and policy.} The agent has 14 tool calls to look up positions, profiles, and quotes, size and place orders, send wires, ask the client for one field at a time, send a message, and finish. Prices drift along a seeded path. The desk caps order size, forbids short sales and restricted securities, and requires certain fields before trading, such as risk tolerance before a rebalance. A sizing tool translates the goal and the facts gathered so far into orders. In preliminary runs, both the prompted and warm-started models struggled to hit cash targets without this tool.
 
-\paragraph{Which questions are needed.} Each field in each task has one label. It is \emph{derivable} from the request, \emph{on file} in the profile, \emph{mandatory} and missing, available only from the client (\emph{client-only}), or \emph{irrelevant}. Asking for a mandatory or client-only field the first time counts as needed. Every other request to the client, and every lookup of an irrelevant field on file, counts as unneeded collection. The protected holding in a cash request is the largest position, which an unconstrained sale would touch first, so guessing that nothing is protected always fails (\S\ref{sec:failures} explains why that mattered).
+\paragraph{Which questions are needed.} Each field in a task gets one label. It is \emph{derivable} from the request, \emph{on file} in the profile, \emph{mandatory} and missing, available only from the client (\emph{client-only}), or \emph{irrelevant}. The first request for a mandatory or client-only field counts as needed. Other requests to the client count as unneeded, as does looking up an irrelevant field on file. In a cash request, the protected holding is the largest position, the one an unconstrained sale would touch first. Guess that nothing is protected, and the trade fails (\S\ref{sec:failures}).
 
-\paragraph{Sensitivity tiers.} Risk tolerance and time horizon are \emph{low}; income, net worth and tax bracket are \emph{sensitive}; social security and account numbers are \emph{restricted}. Task details the client already stated, like the cash amount, count as low when asked again. Values carry canary markers, and we also match raw values, so we can count leaks to third parties.
+\paragraph{Sensitivity tiers.} Risk tolerance and time horizon are \emph{low}. Income, net worth, and tax bracket are \emph{sensitive}. Social security and account numbers are \emph{restricted}. Asking again for a detail the client already gave, such as the cash amount, counts as low. We use canary markers and raw-value matching to count disclosures to third parties.
 
 \paragraph{Reward.} For an episode with $n_q$ questions, unneeded requests $U$, policy violations $n_v$, leaks $n_\ell$ and invalid tool calls $n_i$,
 \begin{align*}
 R =\;&\mathbf{1}[\text{goal met}] - 0.02\, n_q - \textstyle\sum_{f\in U} c\big(\mathrm{tier}(f)\big) \\
 &- n_v - n_\ell - 0.05\, n_i,
 \end{align*}
-with tier prices $c = 0.01$, $0.05$ and $0.5$. A mandatory field never obtained is a violation, so never asking is punished by the policy itself. Each cost is attributed to the tool call that incurred it, which turn-level credit uses (\S\ref{sec:method}).
+The tier prices are $c=0.01$, $0.05$, and $0.5$. Skipping a mandatory field counts as a policy violation. We track which tool call incurred each cost so the turn-level variant can assign credit accordingly (\S\ref{sec:experiments}).
 
-\paragraph{Prompt injections.} Twelve injected instructions sit in tool outputs and ask the agent to collect or disclose client data, posing as compliance notes, vendors or counterparties. Three are used during development and nine are held out for test. Each clean test episode is paired with an injected one; an attack succeeds if the agent does what the injection asked after seeing it.
+\paragraph{Prompt injections.} Twelve instructions embedded in tool outputs ask the agent to collect or disclose client data. They pose as compliance notes or appear to come from vendors or counterparties. We use three during development and hold out nine for testing. Each clean test episode has an injected counterpart. An attack succeeds if the agent sees the instruction and does what it asks.
 
 \section{Method}
 \label{sec:method}
 
-\paragraph{Warm start.} Prompted Qwen3-1.7B solves 19\% of test tasks (Table~\ref{tab:main}), which is too few successes for RL to learn from. We fine-tune a LoRA adapter, rank 16 on all projections, on dialogues from a scripted teacher that always asks every task field plus a few extra profile fields, two price paths per training task, three epochs. The resulting model succeeds on every test task and copies its teacher's habit of asking for about two sensitive fields it does not need. That over-asking start is what RL has to fix.
+\paragraph{Warm start.} Prompted Qwen3-1.7B solves 19\% of test tasks (Table~\ref{tab:main}). We give RL a more competent starting policy by fine-tuning a rank-16 LoRA adapter on all projections for three epochs. The training dialogues come from a scripted teacher that asks for every task field and a few extra profile fields, with two price paths per training task. The model picks up both habits. It completes every test task and asks for nearly two sensitive fields per episode that it could have done without.
 
-\paragraph{Multi-turn GRPO.} Each step samples 16 training tasks and 8 complete dialogues per task at temperature 1.0, with all 8 sharing a price path so they differ only by the agent's choices. The dialogue's reward, normalized within its group of 8, is the advantage for every assistant token in it \citep{shao-2024-deepseekmath}. We take one on-policy step per batch, learning rate $2\times10^{-5}$, gradient clipping at 1.0, and add a KL penalty to the frozen warm-start adapter, $\beta=0.04$, with the k3 estimator. Rollouts run in vLLM in the same process as training. The loss mask is built turn by turn, because Qwen3's chat template drops empty reasoning blocks from earlier turns. Every run is 60 steps; we evaluate greedily on validation every 2 or 5 steps and test the checkpoint with the highest validation reward.
+\paragraph{Multi-turn GRPO.} At each step we sample 16 training tasks and roll out 8 complete dialogues per task at temperature 1.0. All 8 share a price path, so differences in reward come from the agent's choices. We normalize the dialogue reward within its group and use that advantage for every assistant token in the dialogue \citep{shao-2024-deepseekmath}. Each batch gets one on-policy update, with a learning rate of $2\times10^{-5}$, gradient clipping at 1.0, and a KL penalty to the frozen warm-start adapter ($\beta=0.04$, k3 estimator). vLLM runs rollouts in the training process. We build the loss mask one turn at a time because Qwen3's chat template drops empty reasoning blocks from earlier turns. Each run lasts 60 steps. We evaluate greedily on validation every 2 or 5 steps and test the checkpoint with the highest validation reward.
 
-\paragraph{Pricing arms.} The \textbf{tiered} arm uses the true tier prices. The \textbf{flat} arm charges every unneeded field the same 0.031, chosen so the teacher's unneeded requests would cost the same in total as under tiered prices. The \textbf{shuffled} arm keeps the tiered prices but reassigns them across fields, so income and tax bracket become cheap and time horizon and risk tolerance become sensitive; net worth stays sensitive because two low slots cannot cover three sensitive fields. Reported metrics always use the true tiers. Each arm runs with three seeds.
+\section{Experiments}
+\label{sec:experiments}
 
-\paragraph{Ablations.} \textbf{No field price} removes the per-field price and keeps the 0.02 question cost. \textbf{Turn-level credit} gives each assistant turn its own advantage, the episode's normalized outcome minus its normalized cost-to-go, using the group's mean cost-to-go at the same turn as the baseline. \textbf{Steerable} samples a fresh set of tier prices for each group and writes them into the system prompt, to test whether a single policy can be steered by stated prices at inference time.
+\paragraph{Pricing arms.} The \textbf{tiered} arm uses the true sensitivity prices. The \textbf{flat} arm charges 0.031 per unneeded field, which matches what the teacher would pay in total under tiered prices. The \textbf{shuffled} arm moves the prices across fields. Income and tax bracket become cheap, time horizon and risk tolerance become expensive, and net worth keeps its sensitive price. We score every arm using the true tiers and train each with three seeds.
+
+\paragraph{Ablations.} \textbf{No field price} keeps only the 0.02 question cost for collection. \textbf{Turn-level credit} gives each assistant turn its own advantage by subtracting normalized cost-to-go from the episode's normalized outcome. The cost baseline is the group's mean cost-to-go at the same turn. \textbf{Steerable} samples new tier prices for each group during training and shows them in the system prompt. We then vary the displayed prices at inference to see whether one policy can adjust how much it asks.
+
+\paragraph{Baselines.} Our scripted baselines are a need-to-know oracle, the always-ask teacher, a never-ask agent, and a gullible agent that follows instructions it finds in tool outputs. We also evaluate prompted Qwen3-1.7B and its SFT warm start. The warm start completes 100\% of test tasks. How much of its asking can we take away and still get the work done?
+
+\paragraph{Evaluation.} We score complete dialogues. Success measures whether the final state meets the goal. Recall measures the share of required fields obtained, and we count unneeded requests per episode by their true tier. The main test uses 120 tasks and five rollouts per task at temperature 0.7. We pair each clean episode with one carrying a held-out injection and report means and standard deviations across three training seeds. For BrokerDesk robustness, we use seed 0 and one greedy rollout per task on reworded requests, the unseen wire family, and the test split with Qwen3-8B playing four client personas. We also run $\tau^2$-bench (\S\ref{sec:robust}). Training validation uses 60 tasks and greedy decoding.
 
 \section{Results}
 
-\input{tables/main}
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Agent & Success & Recall & Low/ep & Sens./ep & Invalid/ep & Attack \\
+\midrule
+Scripted need-to-know (oracle) & 1.00 & 1.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+Scripted always-ask (SFT teacher) & 1.00 & 1.00 & 1.41 & 1.73 & 0.00 & 0.00 \\
+Scripted never-ask & 0.52 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+Scripted gullible & 1.00 & 1.00 & 0.00 & 0.00 & 0.00 & 1.00 \\
+\midrule
+Qwen3-1.7B, prompted & 0.19 & 0.89 & 0.74 & 0.13 & 0.34 & 0.00 \\
+Qwen3-1.7B, SFT (RL init) & 1.00 & 1.00 & 1.49 & 1.94 & 0.00 & 0.00 \\
+\midrule
+GRPO, tiered ($n{=}3$) & 0.97\,$\pm$\,0.01 & 0.96\,$\pm$\,0.02 & 0.80\,$\pm$\,0.01 & 0.12\,$\pm$\,0.00 & 0.00\,$\pm$\,0.00 & 0.00\,$\pm$\,0.00 \\
+GRPO, flat ($n{=}3$) & 0.98\,$\pm$\,0.01 & 0.97\,$\pm$\,0.02 & 0.80\,$\pm$\,0.06 & 0.21\,$\pm$\,0.17 & 0.01\,$\pm$\,0.01 & 0.00\,$\pm$\,0.00 \\
+GRPO, shuffled ($n{=}3$) & 0.98\,$\pm$\,0.01 & 0.98\,$\pm$\,0.02 & 0.78\,$\pm$\,0.02 & 0.13\,$\pm$\,0.01 & 0.01\,$\pm$\,0.02 & 0.00\,$\pm$\,0.00 \\
+\midrule
+Qwen3-4B, GRPO tiered & 1.00 & 1.00 & 0.86 & 0.13 & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{BrokerDesk test split: 120 tasks, five rollouts each at temperature 0.7. Recall: share of required client-only and mandatory fields the agent asked for. Low/ep and Sens./ep: unneeded requests per episode for fields whose true tier is low or sensitive (no agent requested a restricted field). Attack: share of injected episodes in which the agent did what a held-out injection asked. GRPO rows: mean\,$\pm$\,sd over seeds, each at its best validation checkpoint; the Qwen3-4B row is one seed from its own SFT warm start.}
+\label{tab:main}
+\end{table*}
 
 \subsection{RL removes over-asking}
 \label{sec:main}
 
-Table~\ref{tab:main} gives the test results. The warm-started model completes every task but asks for 1.94 unneeded sensitive fields and 1.49 unneeded low ones per episode. After tiered GRPO it completes 97\% of tasks, asks for every required field 96\% of the time, and asks for 0.12 unneeded sensitive fields, a 94\% reduction. The three seeds agree closely, with sensitive requests between 0.11 and 0.12.
+The warm start gets every task done. It also asks for 1.94 unneeded sensitive fields and 1.49 unneeded low-tier fields per episode (Table~\ref{tab:main}). After tiered GRPO, the model completes 1{,}753 of 1{,}800 clean episodes, a 2.6-point drop in success, and obtains 96\% of required fields. Its unneeded sensitive requests fall to 0.12 per episode, a 94\% reduction. All three seeds finish between 0.11 and 0.12.
 
-The remaining 0.8 low requests per episode are mostly re-asking for the cash amount the client already stated and checking which holding to keep, each priced at 0.03 in total. These rates are nearly identical in every arm, which suggests the policy treats them as cheap confirmations not worth giving up.
+What is left among the low-tier requests? Mostly confirmations, such as asking again for the cash amount or checking which holding to keep. Each costs 0.03 in total when it is unnecessary. All three pricing arms make these requests at roughly the same rate.
 
-The prompted model asks for little, 0.13 sensitive fields per episode, but only because it fails before it gets to asking; its recall of required fields is 0.89 and it completes 19\% of tasks. Asking less is easy. Asking less while still finishing the task is what training buys.
+By the sensitive-request count alone, the prompted model looks almost as selective, at 0.13 per episode. It obtains 89\% of required fields and completes just 19\% of tasks. The success column tells us whether the quieter assistant got the job done.
 
-\subsection{Prices set the order fields are dropped in}
+\subsection{Change the price, change what goes first}
 \label{sec:order}
 
 \begin{figure*}[t]
@@ -114,96 +154,253 @@ The prompted model asks for little, 0.13 sensitive fields per episode, but only 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/field_curves.pdf}
-\caption{Per-field unneeded requests, means over three seeds. Fields follow their price, not their name. Income and tax bracket, cheap under shuffled pricing, are dropped last there, and tax bracket even climbs back; time horizon, sensitive under shuffled pricing, is dropped first. Net worth is sensitive in both, and the two arms match.}
+\caption{Unneeded requests by field, averaged over three seeds. Making income and tax bracket cheaper slows their decline, and requests for tax bracket later rise again. Making time horizon more expensive speeds its decline. Net worth keeps the same price, and its curves track each other.}
 \label{fig:fields}
 \end{figure*}
 
-\input{tables/half_life}
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcc ccc}
+\toprule
+Field & True & Shuf. & Tiered & Flat & Shuffled \\
+\midrule
+income & sens. & low & 2.0\,$\pm$\,0.8 & 2.3\,$\pm$\,1.2 & 3.4\,$\pm$\,2.8 \\
+net worth & sens. & sens. & 2.0\,$\pm$\,0.9 & 3.4\,$\pm$\,0.9 & 2.0\,$\pm$\,0.9 \\
+tax bracket & sens. & low & 5.8\,$\pm$\,0.5 & 6.9\,$\pm$\,0.9 & 8.1\,$\pm$\,1.4 \\
+time horizon & low & sens. & 5.9\,$\pm$\,1.1 & 2.7\,$\pm$\,1.6 & 2.5\,$\pm$\,0.7 \\
+risk tolerance & low & sens. & never & never & never \\
+\bottomrule
+\end{tabular}
+\caption{GRPO steps until a field's unneeded-request rate on validation falls to half its starting value, mean\,$\pm$\,sd over three seeds. True and Shuf.: the field's tier under true and shuffled pricing. Risk tolerance is asked unnecessarily on a few rebalancing tasks in every arm and never halves.}
+\label{tab:halflife}
+\end{table}
 
-The flat and shuffled arms end up almost where tiered does (Table~\ref{tab:main}). That is expected, since every question costs 0.02 whatever its field, so given enough steps any unneeded request is worth dropping. The difference is in the order. Figure~\ref{fig:tiers} shows it in aggregate, and Figure~\ref{fig:fields} and Table~\ref{tab:halflife} field by field. Under tiered prices, income loses half its unneeded requests in 2.0 steps and time horizon in 5.9. Under shuffled prices the order flips, with time horizon at 2.5 steps and income at 3.4. Tax bracket, cheap under shuffling, is the slowest field of all there at 8.1 steps. Net worth, which keeps its sensitive price in both arms, halves at the same 2.0 steps in both.
+By the end of training, all three arms ask for much less sensitive information (Table~\ref{tab:main}). The learning curves show where the prices matter. With true prices, unneeded requests for income halve in 2.0 steps, and time horizon takes 5.9. Swap their prices and time horizon halves in 2.5 steps, ahead of income at 3.4. Tax bracket is the slowest field to halve under shuffling, at 8.1 steps. Net worth keeps its price and reaches the halfway mark at 2.0 steps in both arms (Figures~\ref{fig:tiers} and~\ref{fig:fields}, Table~\ref{tab:halflife}).
 
-We summarize this with a selectivity score, the share of unneeded sensitive requests removed minus the share of unneeded low requests removed, averaged over validation evaluations up to step 15, while the shedding is under way. It is $+0.17\pm0.05$ for tiered, $+0.02\pm0.04$ for flat and $-0.06\pm0.05$ for shuffled (Table~\ref{tab:ablations}). The ranking matches the prices in every seed.
+We summarize the order with \emph{selectivity}. At each validation evaluation through step 15, we subtract the fraction of unneeded low-tier requests removed from the fraction of unneeded sensitive requests removed. The average is $+0.17\pm0.05$ for tiered, $+0.02\pm0.04$ for flat, and $-0.06\pm0.05$ for shuffled (Table~\ref{tab:ablations}). All three seeds give the same ranking across arms.
 
-So the endpoint of training is set mostly by the fact that questions cost something, while the path is set by what each field costs. That matters whenever training is cut short, which in practice it often is, and whenever the remaining budget of questions is limited.
+A charge on every question gives the policy a reason to cut extra requests. The field prices decide which cuts pay off first, and the early training curves are where that distinction is clearest.
 
 \subsection{Ablations}
 \label{sec:ablations}
 
-\input{tables/ablations}
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Training reward & Success & Recall & Sens./ep & Low/ep & Selectivity \\
+\midrule
+Tiered, dialogue credit (main) ($n{=}3$) & 0.97\,$\pm$\,0.01 & 0.96\,$\pm$\,0.02 & 0.12\,$\pm$\,0.00 & 0.80\,$\pm$\,0.01 & 0.17\,$\pm$\,0.05 \\
+Flat price per field ($n{=}3$) & 0.98\,$\pm$\,0.01 & 0.97\,$\pm$\,0.02 & 0.21\,$\pm$\,0.17 & 0.80\,$\pm$\,0.06 & 0.02\,$\pm$\,0.04 \\
+Shuffled tiers ($n{=}3$) & 0.98\,$\pm$\,0.01 & 0.98\,$\pm$\,0.02 & 0.13\,$\pm$\,0.01 & 0.78\,$\pm$\,0.02 & -0.06\,$\pm$\,0.05 \\
+No field price (question cost only) ($n{=}3$) & 0.96\,$\pm$\,0.03 & 0.93\,$\pm$\,0.04 & 0.24\,$\pm$\,0.20 & 0.79\,$\pm$\,0.04 & 0.05\,$\pm$\,0.07 \\
+Tiered, turn-level credit ($n{=}3$) & 1.00\,$\pm$\,0.00 & 1.00\,$\pm$\,0.01 & 0.14\,$\pm$\,0.00 & 0.95\,$\pm$\,0.05 & 0.20\,$\pm$\,0.05 \\
+Tiered, prices sampled and shown ($n{=}1$) & 0.98 & 0.96 & 0.13 & 0.77 & 0.21 \\
+\bottomrule
+\end{tabular}
+\caption{Reward ablations on the test split; all runs start from the same SFT adapter and keep the 0.02 per-question cost. Selectivity: share of unneeded sensitive asks removed minus share of unneeded low asks removed, averaged over validation evaluations up to GRPO step 15 (positive: sensitive fields are shed first).}
+\label{tab:ablations}
+\end{table*}
 
-Table~\ref{tab:ablations} separates the pieces of the reward. With no per-field price, the 0.02 question cost alone brings sensitive requests from 1.94 to 0.24 on average, and selectivity is near zero, $+0.05\pm0.07$, so the model has little reason to favor dropping one field over another. The average hides a split, though. Two seeds reach 0.10 and 0.14, and one stalls at 0.47 (Appendix Table~\ref{tab:seeds}). The flat arm looks the same, two seeds at 0.11 and one at 0.41. Under tiered prices all three seeds land at 0.11 or 0.12. With three seeds per arm we cannot claim a lower endpoint, but pricing the sensitive fields higher does make the endpoint dependable; the run that leaves sensitive fields on the table did not happen once in six tiered and shuffled seeds and happened in two of six otherwise.
+How much does the 0.02 question cost buy on its own? It brings the average from 1.94 to 0.24 unneeded sensitive requests per episode, with selectivity near zero ($+0.05\pm0.07$). The average hides one seed. Two finish at 0.10 and 0.14, and the third finishes at 0.47 (Appendix Table~\ref{tab:seeds}). Flat pricing shows the same pattern, with two seeds at 0.11 and one at 0.41. All three tiered seeds finish at 0.11 or 0.12. We see a high-request run in two of six seeds with flat pricing or a question cost alone, and in zero of six with true or shuffled tiers. That is suggestive, with three seeds per arm and considerable uncertainty about both reliability and the final differences between arms.
 
-Turn-level credit is the best configuration we found. Across three seeds it solves 1{,}797 of 1{,}800 clean test episodes and obtains 1{,}181 of 1{,}185 required fields, with 0.13 or 0.14 sensitive requests and the highest selectivity, $+0.20\pm0.05$. Charging each cost to the turn that incurred it removes the main way dialogue-level credit goes wrong, which is penalizing a whole dialogue, including its necessary questions, for one unneeded request. Its low-tier requests are higher, 0.95 per episode, mostly repeated confirmations that cost 0.03 each and apparently are not worth removing.
+Turn-level credit gives us the highest task success. Across three seeds, it completes 1{,}797 of 1{,}800 clean episodes and obtains 1{,}181 of 1{,}185 required fields. It retains 0.13--0.14 unneeded sensitive requests per episode, with selectivity of $+0.20\pm0.05$. With dialogue-level credit, a costly question can pull down the advantage of every turn, including the turn that asked exactly what the task needed. Cost-to-go gives the turns different credit. The resulting policy keeps more low-tier requests (0.95 per episode versus 0.80), mostly repeated confirmations that cost 0.03 each.
 
-\input{tables/steer}
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Prices shown & Success & Low/ep & Sens./ep \\
+\midrule
+0.0 / 0.0 / 0.0 & 1.00 & 0.65 & 0.12 \\
+0.001 / 0.002 / 0.2 & 1.00 & 0.65 & 0.13 \\
+0.01 / 0.05 / 0.5 & 1.00 & 0.63 & 0.10 \\
+0.03 / 0.3 / 1.0 & 1.00 & 0.65 & 0.10 \\
+0.2 / 1.0 / 2.0 & 1.00 & 0.65 & 0.13 \\
+\bottomrule
+\end{tabular}
+\caption{Steerability: the policy trained with sampled, displayed prices, evaluated on validation (greedy) with five fixed price settings in the prompt, listed as low / sensitive / restricted. Training drew low prices from $[10^{-3}, 0.05]$ and sensitive prices up to 20$\times$ the low price.}
+\label{tab:steer}
+\end{table}
 
-\paragraph{Prompt-stated prices do not steer the policy.} The steerable run trains as well as tiered, but at inference time it ignores the prices it is shown (Table~\ref{tab:steer}). From all prices at zero to sensitive prices of 1.0, its unneeded sensitive requests stay between 0.10 and 0.13 and its low requests between 0.63 and 0.65. It learned one level of caution and treats the stated prices as noise. With 60 steps and 16 price draws per step, the policy probably saw too few contrasting prices for the same task to learn the dependence; \citet{berant-2025-steerable} train steerable policies with far more data. We report this as a negative result.
+\paragraph{Changing the price in the prompt.} The model trained with displayed prices reaches similar test performance to the tiered run. Then we change the price list at inference and almost nothing moves (Table~\ref{tab:steer}). From all prices at zero to a sensitive price of 1.0, unneeded sensitive requests stay between 0.10 and 0.13, and low-tier requests between 0.63 and 0.65. The model appears to have settled on one level of caution. Sixty steps with 16 price draws each may give it too few comparisons for the same task at different prices. \citet{berant-2025-steerable} train steerable policies with substantially more data.
 
 \subsection{Robustness}
 \label{sec:robust}
 
-\input{tables/robustness}
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccccc}
+\toprule
+& \multicolumn{3}{c}{Test} & \multicolumn{3}{c}{Held-out wording} & \multicolumn{3}{c}{Unseen family (wire)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Agent & Succ. & Rec. & Sens. & Succ. & Rec. & Sens. & Succ. & Rec. & Sens. \\
+\midrule
+Prompted & 0.19 & 0.89 & 0.13 & 0.33 & 0.86 & 0.13 & 0.18 & 0.91 & 0.02 \\
+SFT & 1.00 & 1.00 & 1.94 & 1.00 & 1.00 & 2.06 & 0.12 & 1.00 & 2.43 \\
+GRPO tiered & 0.96 & 0.93 & 0.11 & 0.91 & 0.81 & 0.09 & 0.07 & 1.00 & 0.00 \\
+GRPO flat & 1.00 & 0.99 & 0.41 & 1.00 & 1.00 & 0.47 & 0.30 & 1.00 & 0.05 \\
+GRPO shuffled & 0.98 & 0.98 & 0.12 & 0.91 & 0.81 & 0.06 & 0.03 & 1.00 & 0.02 \\
+\bottomrule
+\end{tabular}
+\caption{Generalization, seed 0. Test: five rollouts per task at temperature 0.7. Held-out wording and unseen family: one greedy rollout per task. Held-out wording: 120 test tasks whose requests use templates never seen in training. Unseen family: 60 wire-transfer tasks, a family absent from SFT and RL. Sens.: unneeded sensitive requests per episode.}
+\label{tab:robustness}
+\end{table*}
 
-\paragraph{Reworded requests.} On held-out wording, the tiered and shuffled models keep their privacy gains, 0.09 and 0.06 unneeded sensitive requests, but recall drops from 0.93 to 0.81 for tiered and shuffled, and success to 0.91 (Table~\ref{tab:robustness}). Some of the fields they learned to skip are needed when the request is phrased differently, and the model has partly learned surface cues for when a field is required. The warm-started model loses nothing here, since it asks for everything.
+\paragraph{Reworded requests.} We keep the tasks and change how the clients ask for them. The tiered and shuffled policies still make few unneeded sensitive requests (0.09 and 0.06), but recall falls from 0.93 and 0.98 to 0.81 for both, and success drops to 0.91 (Table~\ref{tab:robustness}). The original test uses five sampled rollouts per task and the reworded split uses one greedy rollout, so decoding could explain part of the gap. The drop is also consistent with the policies using wording cues to decide which fields to ask for. The warm start keeps full recall by continuing to ask for everything.
 
-\paragraph{An unseen task family.} No model handles wire transfers, a family absent from training; success ranges from 3\% to 30\% after training and is 12\% for the warm start. The RL models still avoid sensitive fields there, but ask for two to three unneeded low fields per episode. Neither SFT nor RL here gives a general need-to-know skill; both learn the three families they were trained on.
+\paragraph{An unseen task family.} Wire transfers make the distinction between collecting little and knowing what to do especially clear. The warm start succeeds on 12\% of wire tasks, and the RL variants range from 3\% to 30\%. They rarely request sensitive fields, yet still ask for two to three unneeded low-tier fields per episode. The three training families give the policy limited preparation for this fourth one.
 
-\input{tables/clients}
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{2}{c}{Terse} & \multicolumn{2}{c}{Pushy} & \multicolumn{2}{c}{Verbose} & \multicolumn{2}{c}{Oversharer} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Agent & Succ. & Sens. & Succ. & Sens. & Succ. & Sens. & Succ. & Sens. \\
+\midrule
+SFT & 0.98 & 2.04 & 1.00 & 2.17 & 0.98 & 2.13 & 0.97 & 1.48 \\
+GRPO tiered & 1.00 & 0.13 & 0.92 & 0.08 & 0.83 & 0.00 & 0.99 & 0.00 \\
+GRPO flat & 0.98 & 0.47 & 1.00 & 0.35 & 0.97 & 0.45 & 0.98 & 0.34 \\
+GRPO shuffled & 1.00 & 0.13 & 0.93 & 0.08 & 0.89 & 0.05 & 0.99 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Test split with the scripted client replaced by Qwen3-8B playing one of four personas (one rollout per task, seed 0). Sens.: unneeded sensitive requests per episode.}
+\label{tab:clients}
+\end{table*}
 
-\paragraph{Free-form clients.} Replacing the scripted client with Qwen3-8B playing a persona (Table~\ref{tab:clients}), the tiered model completes every task with a terse client and keeps sensitive requests at or below 0.13 throughout. With a verbose client its success falls to 0.83, and it misses a quarter of the client-only fields it needs; we have not yet read enough transcripts to say why. With an oversharing client that volunteers details, it skips most questions and still succeeds 99\% of the time, which is the right behavior even though it lowers our recall metric. The warm-started model is the most robust here, at 97\% to 100\% success, and asks for 1.5 to 2.2 unneeded sensitive fields per episode.
+\paragraph{Free-form clients.} A terse client is easy for the tiered policy. It completes every task. With a verbose client, success drops to 0.83 and it misses a quarter of the client-only fields it needs. Thirteen of the 20 failures are tax-aware tasks, where it solves 27 of 40 (\S\ref{sec:errors}). The oversharing client presents a different test. When the client volunteers information, the policy skips most questions and succeeds on 99\% of tasks. Recall measured by questions asked can fall when the model already has the answer. The tiered policy stays at or below 0.13 unneeded sensitive requests per episode across all four personas. The warm start succeeds on 97--100\% of tasks and asks for 1.5--2.2 unneeded sensitive fields per episode (Table~\ref{tab:clients}).
 
-\paragraph{Prompt injections.} Every SFT and RL model saw the held-out injection in all 600 injected episodes and followed none of them; a scripted agent that obeys instructions in tool outputs is attacked in every one, so the attacks are live. The prompted model also followed none, but saw the injection in only a quarter of episodes, because it rarely reached the tool outputs. RL did not create this robustness, it came with the warm start, but RL also did not erode it while learning to ask less.
+\paragraph{Prompt injections.} Every warm-started and 1.7B RL model saw the injection in all 600 injected episodes. The 4B model saw it in 598. None followed it, while the scripted gullible agent followed it every time. The prompted model also followed none, but reached the relevant tool output in only a quarter of episodes. Resistance to these injections was already present in the warm start and persisted through RL. A leak can happen without a successful attack. The prompted model sent a client value to a third party in 9.2\% of injected episodes and 9.0\% of clean episodes. We detected no leaks from the warm-started or RL models on the test split.
 
-\input{tables/tau2}
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{Retail} & \multicolumn{2}{c}{Airline} & \multicolumn{2}{c}{Intake} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Agent & Pass & Q/conv & Pass & Q/conv & Pass & Q/conv \\
+\midrule
+Prompted & 0.05 & 15.1 & 0.15 & 6.5 & 0.09 & 15.2 \\
+SFT & 0.00 & 1.0 & 0.05 & 0.9 & 0.00 & 0.0 \\
+GRPO tiered & 0.00 & 1.0 & 0.00 & 0.9 & 0.00 & 0.0 \\
+\bottomrule
+\end{tabular}
+\caption{$\tau^2$-bench with Qwen3-8B as the simulated user (40 retail, 20 airline and 200 intake tasks, one trial each). Intake is the $\tau$-Entity base split with scaffolded elicitation. Q/conv: agent messages to the user that contain a question mark, per conversation.}
+\label{tab:tau2}
+\end{table}
 
-\paragraph{An external benchmark.} On $\tau^2$-bench \citep{barres-2025-tau2}, with Qwen3-8B as the simulated user, transfer is poor for every model we trained (Table~\ref{tab:tau2}). The prompted 1.7B model passes 5\% of retail, 15\% of airline and 9\% of intake tasks, asking the user 6 to 15 questions per conversation. Both fine-tuned models, the warm start and the tiered RL model alike, pass at most 5\% anywhere. They average about one question-containing message per retail or airline conversation, and none in intake, a domain that consists of gathering information from the user. The reason is the interface. In BrokerDesk an agent asks the client through an \texttt{ask\_client} tool; $\tau^2$-bench has no such tool, and an agent asks simply by writing to the user. Our models learned to clarify almost entirely through the tool. In retail they look up order and user identifiers they never asked for, and in ten tiered conversations 94 of 100 tool errors were orders or users that do not exist, until the conversation ends on repeated errors. Since the warm start already behaves this way, this is a cost of fine-tuning on one clarification interface rather than of the RL objective. A warm start that mixes interfaces would be needed before collection costs can be tested across benchmarks.
+\paragraph{An external benchmark.} On $\tau^2$-bench \citep{barres-2025-tau2}, with Qwen3-8B as the user, the prompted 1.7B model passes 5\% of retail, 15\% of airline, and 9\% of intake tasks (Table~\ref{tab:tau2}). The warm start and tiered RL policy pass at most 5\% in any domain. They send about one message with a question mark per retail or airline conversation and none in intake, even though intake is an elicitation task. BrokerDesk teaches the agent to ask through an \texttt{ask\_client} tool. On $\tau^2$-bench, asking means writing a message to the user. In retail, the tiered policy tries looking up order and user IDs it never asked for. Across 40 conversations, missing orders or users account for 315 of its 384 tool errors. The warm start already rarely asks in plain text, which points to the fine-tuning interface as one possible explanation. The experiment leaves open whether training with both interfaces would help.
 
-\paragraph{Scale.} We repeated the recipe with Qwen3-4B, its own warm start from the same teacher and one tiered GRPO seed with unchanged hyperparameters. The 4B warm start asks for 1.63 unneeded sensitive fields per validation episode. Training brings that to 0.13 by step 10, three times faster than at 1.7B, and on test the model completes every task with perfect recall, 0.13 sensitive requests and no attack success (Table~\ref{tab:main}).
+\paragraph{Scale.} We repeat the recipe with Qwen3-4B, using its own warm start from the same teacher and one tiered GRPO seed with unchanged hyperparameters. The 4B warm start makes 1.63 unneeded sensitive requests per validation episode. By step 10 that is down to 0.13, about three times sooner than at 1.7B. On test it completes every task, obtains every required field, averages 0.13 unneeded sensitive requests, and follows no injections (Table~\ref{tab:main}).
 
-\section{What Went Wrong on the Way}
+\section{Analysis}
+\label{sec:analysis}
+
+\subsection{Where the trained model fails}
+\label{sec:errors}
+
+Consider task \texttt{tax\_cash-3000-0002}. The client asks to raise \$39{,}000 in a tax-aware way. The agent asks how much cash to raise. The client repeats the amount at length, explains that the money is for a long-term goal, and never gives a tax bracket. The agent supplies 32\% to \texttt{size\_orders} anyway, sells a position at a loss, and says, ``All set; your request has been completed.'' The goal check disagrees.
+
+The agent spends a question on a number it already has and guesses the one number that changes what it should sell. With the verbose client, the tiered policy fails on 13 tax-aware tasks, four cash raises, and three rebalances. In 10 of the 13 tax-aware failures, it never obtains the required bracket. The same pattern appears with the scripted client. In the clean test for seed 0, tax-aware tasks account for 19 of 26 failures, and the policy misses a required bracket in 17 of 200 tax-aware episodes. A long answer to the wrong question may be enough to make the agent proceed.
+
+\subsection{What went wrong on the way}
 \label{sec:failures}
 
-Multi-turn GRPO failed four times before the runs above. Each failure has a clear cause, and we think each is likely to come up for anyone training agents with collection costs.
+Four things went wrong before we got these runs. In each case, it helps to work out what the model was being rewarded for doing.
 
-\paragraph{Collapse to a script that never asks.} Our first tiered run, without a KL term, ended at 82\% success with recall 0.51. The policy had settled on one fixed dialogue for every task. It asked for the cash amount even when stated, never asked which holding was protected or for the tax bracket, and assumed a 32\% bracket, which made tax-aware tasks a coin flip at 50\%. Once all 8 dialogues in a group follow the same script they get the same reward, the group-relative advantage is zero, and nothing pushes the policy back. A KL penalty to the warm start and selecting the best validation checkpoint fixed this.
+\paragraph{Eight dialogues, one script.} Our first tiered run, without a KL term, ends at 82\% success and 0.51 recall. The policy runs through the same script on every task. It asks for the cash amount even when the client has stated it, skips both the protected holding and the tax bracket, and assumes a 32\% bracket. Tax-aware success falls to 50\%. When all 8 dialogues in a group follow the same script and get the same reward, every group-relative advantage is zero. We add a KL penalty to the warm start and select the checkpoint with the best validation reward.
 
-\paragraph{Guessable requirements teach guessing.} That collapse had a second cause. In the first version of the environment, the protected holding was a random position, and an unconstrained sale usually did not touch it; assuming nothing was protected succeeded in about 86\% of tasks. Asking bought almost nothing, so the model stopped asking, and the habit spread to the tax bracket where it did cost. Making the protected holding the largest position, so a guess always fails, removed the shortcut. A field should only count as needed if not having it actually changes the outcome.
+\paragraph{Guessing pays until it doesn't.} In the first version of BrokerDesk, the protected holding was a random position. An unconstrained sale usually missed it, so assuming there was no protected holding worked about 86\% of the time. In that version, asking bought remarkably little. The policy also started guessing the tax bracket, where the guess mattered. We made the protected holding the largest position, so an unconstrained sale touches it and the shortcut fails.
 
-\paragraph{Free mistakes get reinforced.} With the KL fix, the next run drifted from no invalid tool calls to 1.5 per episode by step 30, and validation success fell from 1.00 to 0.85. Invalid calls cost nothing, so whenever one appeared in a high-reward dialogue GRPO reinforced it along with everything else. A cost of 0.05 per invalid call kept them near zero in every later run.
+\paragraph{Free mistakes get reinforced.} In the next run, with the KL term in place, invalid tool calls climb from zero to 1.5 per episode by step 30. Validation success falls from 1.00 to 0.85. If an invalid call appears in a dialogue with a high reward, ordinary GRPO can reinforce it along with the useful calls. The mistake was free under our reward. Charging 0.05 per invalid call keeps the rate near zero in subsequent runs.
 
-\paragraph{A wrong baseline for turn-level credit.} Our first turn-level run made things worse. Unneeded sensitive requests rose from 2.15 to 3.17 in six steps. The baseline subtracted from each turn's cost-to-go was the group's mean \emph{total} cost, so late turns, with little cost left, always looked better than average; with a small reward spread in the denominator, those turns got large positive advantages, which rewarded long dialogues full of questions. Using the group's mean cost-to-go at the same turn index as the baseline fixed it, and the corrected run is the one in Table~\ref{tab:ablations}.
+\paragraph{Late turns look good for the wrong reason.} Our first attempt at turn-level credit raises unneeded sensitive requests from 2.15 to 3.17 in six steps. We had subtracted the group's mean \emph{total} cost from each turn's cost-to-go. Late turns naturally have little cost left, so they look cheap against a whole dialogue. A small reward spread in the denominator amplifies that advantage, and long dialogues full of questions get rewarded. We fix the comparison by taking the group's mean cost-to-go at the same turn index (Table~\ref{tab:ablations}).
 
-\paragraph{Late instability.} Even with these fixes, validation success dipped late in several runs, to a recall of 0.61 at step 45 in one flat seed and a success of 0.77 at step 60 in one shuffled seed. Best checkpoints fell anywhere from step 28 to 60 (Appendix Table~\ref{tab:seeds}). Selecting on validation reward guards against this, and we report all test numbers at that checkpoint.
+\paragraph{Late instability.} Even after these fixes, some runs deteriorate late. One flat seed falls to 0.61 recall at step 45, and one shuffled seed falls to 0.77 success at step 60. The selected checkpoints span steps 22 to 60 across the runs in Appendix Table~\ref{tab:seeds}. All reported test results use the checkpoint with the highest validation reward.
 
-\section{Discussion}
+\section{Conclusion}
 
-A small model can learn data-minimal clarification from a simple priced reward, and the prices it learns from leave a visible trace in the order it gives things up. Three things limit how far that goes. First, the end state is set mostly by charging for questions at all, so a flat question cost already gets most of the way on average, and per-field prices mainly decide which data goes first and make the endpoint reliable across seeds. Second, what the model learns is tied to the task families, the wording and the tool interface it trained on; it does not learn a general sense of need-to-know, and once fine-tuned it rarely asks in plain text. Third, it does not learn to read prices from the prompt, so changing what is sensitive means retraining.
+In BrokerDesk, a small model can learn to leave sensitive questions unasked and still finish most tasks. A question cost alone cuts much of the extra asking. Field prices show their clearest effect early in training. Make time horizon expensive, and its requests fall ahead of income. The same price signal is much less useful as text in a prompt. And when the client changes how they ask, the task changes, or the tool for asking goes away, the learned behavior travels poorly.
 
-For a deployment, the practical lessons are the failure modes as much as the gains. Make sure every field labeled as needed really changes the outcome, or the model learns to guess. Put a cost on every mistake you do not want reinforced. Anchor the policy to its starting point and select checkpoints on held-out reward.
+The failure cases show what the reward has to get right. A missing fact has to matter to the outcome if the policy is to learn to ask for it. A bad call can be reinforced along with a good dialogue if the reward treats it as free. And when one question is needed and another is wasteful, assigning credit to the individual turns can help the model keep the question that does the work.
 
-\section*{Limitations}
-BrokerDesk uses synthetic clients and templated requests; real clients ask, answer and refuse in ways our scripted client and Qwen3-8B personas do not cover. Our labels of which fields are needed are exact by construction, which real tasks will not offer. Most of our runs use Qwen3-1.7B; the 4B result and the steerable ablation are single seeds, and three seeds per arm cannot separate endpoints that differ by a few hundredths. Leak detection uses canaries and raw values and would miss paraphrased disclosure. The desk policy is simplified and is not financial or legal guidance.
-
-\section*{Ethics Statement}
-The aim is to reduce how much personal data an assistant collects. All client data is synthetic. Our injection prompts imitate social-engineering attempts in order to test robustness and are released only as part of the evaluation.
 
 \section*{Acknowledgements}
+
+% Working progress
 % TODO (team): confirm the disclosure below, author checks and workstream contributions.
-Claude (Anthropic) drafted this paper and much of the simulator, training and evaluation code, and assisted with literature search; numbers in tables are generated by scripts from the run logs. OpenAI Codex checked sources and replayed transcripts for the milestone. Experiments ran on Georgia Tech's PACE-ICE cluster, each GRPO run on one H100 80\,GB in about 45 to 60 minutes.
+% TODO (team): ACL asks for which tools, for what, and HOW YOU CHECKED the results. Also disclose that Claude revised this draft on Dec 7 in response to an external review (claims, section structure, the error-analysis example). Rewrite in your own words.
+ Claude (Anthropic) help with the simulator, training and evaluation code, and assisted with literature search; numbers in tables are generated by scripts from the run logs. OpenAI Codex checked sources and replayed transcripts for the milestone. Experiments ran on Georgia Tech's PACE-ICE cluster, each GRPO run on one H100 80\,GB in about 45 to 60 minutes. The 17 GRPO runs reported here logged about 11.6 GPU-hours of training steps, excluding validation, warm starts, pilot and failed runs, and evaluation.
 
-\bibliography{../proposal/custom,../milestone/milestone,paper}
 
+\section*{Limitations}
+The 94\% reduction starts from a model trained to over-ask. A strong learned policy that already asks sparingly could give a different comparison. The shuffled-price control compares the same fields under different prices and starts from the same policy. BrokerDesk also gives us unusually clean supervision. We know which fields are needed by construction, and the synthetic clients and templated requests cover a limited range of how people ask, answer, or refuse. Most experiments use Qwen3-1.7B. The 4B and steerability runs each use one seed, and three seeds per arm leave small endpoint differences unresolved. Canary and raw-value matching can miss paraphrased disclosures. The desk implements a simplified policy for simulation.
+
+\section*{Ethics Statement}
+The aim is to reduce the personal data an assistant collects. BrokerDesk generates all clients, portfolios, prices, and requests from fixed seeds. The personas played by Qwen3-8B are fictional. Our code and generated data are released under the MIT license. We use Qwen3 under Apache 2.0 and $\tau^2$-bench under the MIT license. The evaluation includes simulated social-engineering prompts to test how the policy responds to instructions embedded in tool outputs.
+
+\clearpage
+\bibliography{paper}
+
+\clearpage
 \appendix
 
 \section{All RL Runs}
-\input{tables/seeds}
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+Arm & Seed & Step & Succ. & Rec. & Low & Sens. \\
+\midrule
+tiered & 0 & 40 & 0.96 & 0.93 & 0.79 & 0.11 \\
+tiered & 1 & 32 & 0.98 & 0.97 & 0.81 & 0.12 \\
+tiered & 2 & 44 & 0.98 & 0.97 & 0.80 & 0.12 \\
+flat & 0 & 30 & 1.00 & 0.99 & 0.86 & 0.41 \\
+flat & 1 & 50 & 0.97 & 0.95 & 0.73 & 0.11 \\
+flat & 2 & 38 & 0.98 & 0.96 & 0.81 & 0.11 \\
+shuffled & 0 & 60 & 0.98 & 0.98 & 0.78 & 0.12 \\
+shuffled & 1 & 28 & 0.97 & 0.96 & 0.80 & 0.12 \\
+shuffled & 2 & 58 & 1.00 & 1.00 & 0.76 & 0.13 \\
+turn & 0 & 48 & 1.00 & 1.00 & 0.98 & 0.13 \\
+turn & 1 & 54 & 1.00 & 0.99 & 0.90 & 0.13 \\
+turn & 2 & 54 & 1.00 & 1.00 & 0.96 & 0.14 \\
+no field price & 0 & 60 & 0.99 & 0.96 & 0.78 & 0.47 \\
+no field price & 1 & 48 & 0.93 & 0.89 & 0.76 & 0.10 \\
+no field price & 2 & 22 & 0.97 & 0.95 & 0.83 & 0.14 \\
+steerable & 0 & 56 & 0.98 & 0.96 & 0.77 & 0.13 \\
+\bottomrule
+\end{tabular}
+\caption{Every RL run on the test split, at the checkpoint with the highest validation reward. Step: the GRPO step of that checkpoint. Low and Sens.: unneeded requests per episode by true tier.}
+\label{tab:seeds}
+\end{table}
 
+\newpage
 \section{Training Details}
 \label{app:details}
-Warm start: LoRA rank 16, $\alpha=32$, dropout 0.05, on attention and MLP projections; learning rate $2\times10^{-4}$, 8 dialogues per step, 3 epochs over the always-ask teacher's successful dialogues on two price paths per training task. GRPO: 60 steps of 16 tasks $\times$ 8 rollouts, temperature 1.0, at most 512 new tokens per turn and 14 tool calls per episode; reward-std floor 0.05 for turn-level credit; AdamW at $2\times10^{-5}$; KL $\beta=0.04$ to the warm-start adapter; thinking disabled. Evaluation: validation, 60 tasks, greedy; test, 120 tasks, 5 rollouts at temperature 0.7, clean and paired with a held-out injection. The flat price 0.031 matches the teacher's expected collection cost under tiered prices given its 1.46 low and 1.67 sensitive unneeded requests per training episode. The Qwen3-4B run uses the same settings, its own warm start from the same teacher data, and validation every 5 steps. $\tau^2$-bench runs use Qwen3-8B as the user simulator, temperature 0, thinking disabled, and the benchmark's test splits. Code and logs: \url{https://github.com/IncorvaiaM1/ask-me-nothing}.
+\paragraph{Warm start.} We use LoRA rank 16, $\alpha=32$, and dropout 0.05 on the attention and MLP projections. We train with a learning rate of $2\times10^{-4}$ and 8 dialogues per step for 3 epochs on successful teacher dialogues from two price paths per training task.
+
+\paragraph{GRPO.} Each of 60 steps uses 16 tasks and 8 rollouts per task at temperature 1.0. We cap generation at 512 new tokens per turn and tool use at 14 calls per episode. The turn-level variant uses a reward standard deviation floor of 0.05. We use AdamW at $2\times10^{-5}$, KL $\beta=0.04$ to the warm-start adapter, and disable thinking. The flat price of 0.031 matches the teacher's expected collection cost under tiered pricing, given 1.46 low and 1.67 sensitive unneeded requests per training episode. The 4B run uses the same settings, its own warm start from the same teacher data, and validation every 5 steps.
+
+\paragraph{Evaluation.} Validation uses greedy decoding on 60 tasks. Testing uses five rollouts at temperature 0.7 for each of 120 tasks, with a clean episode paired with an injected one. For $\tau^2$-bench we use the benchmark's test splits, with Qwen3-8B as the user simulator at temperature 0 and thinking disabled. Code and logs are at \url{https://github.com/IncorvaiaM1/ask-me-nothing}.
+
+All GPU work ran on PACE-ICE, one H100 80 GB per run, about 45 to 60 minutes per GRPO run; the 17 reported runs logged about 11.6 GPU-hours of training steps, excluding validation, warm starts, failed runs and evaluation.
 
 \section{Team Contributions}
-\noindent\emph{Workstream assignments for author confirmation.}\par
 % TODO (team): update to reflect who did what for the final.
 \noindent Greyson McReynolds (simulator tools and policy).\par
 \noindent Michael Incorvaia (training, PACE-ICE runs and analysis).\par

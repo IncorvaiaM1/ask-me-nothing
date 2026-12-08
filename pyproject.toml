@@ -10,10 +10,10 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
-  { name = "Greyson" },
+  { name = "Greyson McReynolds" },
   { name = "Michael Incorvaia" },
-  { name = "Heeba" },
-  { name = "Canting" },
+  { name = "Heeba Merchant" },
+  { name = "Canting Zhu" },
 ]
 dependencies = [
   "numpy>=1.26",
@@ -21,8 +21,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.6"]
-# Pin exact versions with `uv lock` once the RL library is chosen.
+dev = ["pytest>=8.0", "ruff>=0.6", "matplotlib>=3.8"]
+# Exact versions used for the GPU runs: training/pace/requirements.lock.txt
 train = [
   "torch>=2.4",
   "transformers>=4.46",
@@ -31,9 +31,7 @@ train = [
   "vllm>=0.6",
 ]
 api = [
-  "python-dotenv>=1.0",
   "openai>=1.50",
-  "anthropic>=0.40",
 ]
 
 [tool.setuptools.packages.find]

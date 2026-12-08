@@ -153,7 +153,7 @@ def robustness_table() -> dict:
             "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}\n"
             "Agent & Succ. & Rec. & Sens. & Succ. & Rec. & Sens. & Succ. & Rec. & Sens.")
     table("robustness", "lccccccccc", head, rows,
-          "Generalization, seed 0. Held-out wording: 120 test tasks whose requests use templates never "
+          "Generalization, seed 0. Test: five rollouts per task at temperature 0.7. Held-out wording and unseen family: one greedy rollout per task. Held-out wording: 120 test tasks whose requests use templates never "
           "seen in training. Unseen family: 60 wire-transfer tasks, a family absent from SFT and RL. "
           "Sens.: unneeded sensitive requests per episode.", "tab:robustness", star=True)
     return stats
@@ -248,7 +248,7 @@ def tau2_table() -> dict:
             "Agent & Pass & Q/conv & Pass & Q/conv & Pass & Q/conv")
     table("tau2", "lcccccc", head, rows,
           "$\\tau^2$-bench with Qwen3-8B as the simulated user (40 retail, 20 airline and 200 intake "
-          "tasks, one trial each). Q/conv: agent messages to the user that contain a question, per conversation.",
+          "tasks, one trial each). Intake is the $\\tau$-Entity base split with scaffolded elicitation. Q/conv: agent messages to the user that contain a question mark, per conversation.",
           "tab:tau2", sep=3)
     return stats
 

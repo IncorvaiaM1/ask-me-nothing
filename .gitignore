@@ -25,6 +25,16 @@ outputs/
 *.pt
 slurm-*.out
 
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+docs/**/*.log
+
 # Editors and OS
 .vscode/
 .idea/

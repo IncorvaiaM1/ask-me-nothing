@@ -2,7 +2,7 @@
 
 Owner: environment and policy workstream.
 
-Reward (see docs/PLAN.md and the proposal):
+Reward (Section 3 of the paper):
 
     R = 1[goal met]
         - question_cost * (number of questions)
